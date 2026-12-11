@@ -1,0 +1,92 @@
+/* DesaWise — Custom Design Tokens & Utility Enhancements */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --dw-emerald-950: #062c22;
+  --dw-emerald-900: #0b3f31;
+  --dw-emerald-700: #047857;
+  --dw-emerald-600: #059669;
+  --dw-emerald-50: #ecfdf5;
+  --dw-amber-500: #f59e0b;
+  --dw-surface: #f8faf9;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--dw-surface);
+  color: #1c2421;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Hero subtle botanical grid pattern */
+.hero-pattern {
+  background-color: #062c22;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #eef2f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5d1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a39e;
+}
+
+/* Smooth focus rings for form fields */
+.dw-input {
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.dw-input:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+}
+.dw-input[readonly] {
+  background-color: #f3f6f4;
+  color: #33413c;
+  cursor: default;
+}
+
+/* Radio card selection styling */
+.radio-card input:checked + .radio-card-box {
+  border-color: #059669;
+  background-color: #ecfdf5;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+}
+
+/* Subtle fade-in animation for tabs and notifications */
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSlide 0.22s ease-out both;
+}

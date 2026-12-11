@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Admin — DesaWise Operasional &amp; Analitik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#062c22',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col">
+  <div class="flex-1 grid lg:grid-cols-12">
+    <!-- Left Branding Panel (Hidden on small screens) -->
+    <aside class="hidden lg:flex lg:col-span-5 hero-pattern text-white p-10 xl:p-14 flex-col justify-between">
+      <div>
+        <a href="index.html" class="inline-flex items-center gap-2.5 group">
+          <span class="w-10 h-10 rounded-xl bg-emerald-500 text-brand-950 flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 20l7-14 4 8 3-6 4 12H3z" />
+            </svg>
+          </span>
+          <div>
+            <span class="text-xl font-extrabold tracking-tight block leading-none">DesaWise</span>
+            <span class="text-xs text-emerald-200/80">Sistem Operasional &amp; Analitik Wisata</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="space-y-6 my-auto py-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold">
+          Portal Petugas &amp; Admin Loket
+        </span>
+        <h1 class="text-3xl xl:text-4xl font-extrabold leading-tight">
+          Pencatatan Operasional Terstruktur, Siap Analitik BI.
+        </h1>
+        <p class="text-emerald-100/80 text-sm leading-relaxed max-w-md">
+          Kelola pencatatan tiket kunjungan, retribusi parkir kendaraan, dan reservasi 7 unit rumah camping dengan validasi otomatis sesuai standar skema DE/BI.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 max-w-md">
+          <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+            <p class="text-[11px] text-emerald-200/80 uppercase tracking-wider font-semibold">Baseline Historis</p>
+            <p class="text-xl font-extrabold text-white mt-1">21.369</p>
+            <p class="text-[11px] text-emerald-200/70">Pengunjung Jan–Nov 2026</p>
+          </div>
+          <div class="rounded-xl bg-white/10 border border-white/10 p-3.5">
+            <p class="text-[11px] text-emerald-200/80 uppercase tracking-wider font-semibold">Unit Akomodasi</p>
+            <p class="text-xl font-extrabold text-emerald-300 mt-1">7 Unit</p>
+            <p class="text-[11px] text-emerald-200/70">6 Kecil &bull; 1 Besar</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-emerald-200/70">
+        &copy; 2026 DesaWise &bull; Mode Antarmuka Siap Integrasi REST API
+      </div>
+    </aside>
+
+    <!-- Right Login Form Panel -->
+    <main class="lg:col-span-7 flex flex-col justify-between p-6 sm:p-10">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          Kembali ke Portal Pengunjung
+        </a>
+        <span class="lg:hidden font-extrabold text-brand-950 text-base">DesaWise</span>
+      </div>
+
+      <div class="w-full max-w-md mx-auto my-auto py-10">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/50 p-7 sm:p-9">
+          <div class="mb-7">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-brand-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Login Admin DesaWise</h2>
+            <p class="text-sm text-slate-500 mt-1.5">
+              Masuk untuk mengakses Dashboard &amp; Pencatatan Operasional Harian.
+            </p>
+          </div>
+
+          <!-- Alert Container -->
+          <div id="login-alert" class="hidden mb-5 rounded-xl px-4 py-3 text-xs font-medium border" role="alert"></div>
+
+          <form id="admin-login-form" class="space-y-5" novalidate>
+            <div>
+              <label for="username" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Username Admin
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="username"
+                  name="username"
+                  autocomplete="username"
+                  required
+                  placeholder="Masukkan username admin"
+                  class="dw-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Password
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                </span>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                  placeholder="Masukkan password"
+                  class="dw-input w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+                  aria-label="Tampilkan atau sembunyikan password"
+                >
+                  <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-sm shadow-emerald-900/15 transition-colors flex items-center justify-center gap-2"
+            >
+              <span>Masuk ke Dashboard</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </form>
+
+          <!-- Prototype Notice (Non-DB Mode) -->
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs text-slate-600 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+              </svg>
+              <div>
+                <p class="font-semibold text-slate-800">Mode Pratinjau Frontend (Tanpa DB)</p>
+                <p class="mt-0.5 leading-relaxed">
+                  Gunakan username &amp; password apa saja (contoh: <code class="font-mono-code bg-white px-1 py-0.5 rounded border border-slate-200">admin</code> / <code class="font-mono-code bg-white px-1 py-0.5 rounded border border-slate-200">desawise2026</code>) untuk simulasi masuk ke dashboard.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400">
+        Sistem Operasional &amp; Analitik Wisata DesaWise
+      </p>
+    </main>
+  </div>
+
+  <script src="assets/js/master-data.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>
