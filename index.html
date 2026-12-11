@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DesaWise — Portal Informasi Wisata &amp; Ketersediaan Camping</title>
+  <title>Wisata &amp; Camping Mandiri Puncak Ratu — DesaWise</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-              950: '#062c22',
+            forest: {
+              950: '#0A180F',
+              900: '#0F2316',
+              850: '#142B1D',
+              800: '#193524',
+              700: '#234932',
+              600: '#2E6F40',
+              500: '#39864E',
+              400: '#4ADE80',
             },
           },
         },
@@ -27,36 +27,70 @@
   </script>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-950/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-2.5 group">
-        <span class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-800 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+<body class="theme-forest min-h-screen flex flex-col">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-[#0F2316]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-[#2E6F40] text-white flex items-center justify-center shadow-md shadow-black/30 group-hover:bg-[#39864E] transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 20l7-14 4 8 3-6 4 12H3z" />
           </svg>
         </span>
-        <div>
-          <span class="text-lg font-extrabold tracking-tight text-brand-950 block leading-none">DesaWise</span>
-          <span class="text-[11px] font-medium text-emerald-700/80 tracking-wide">Portal Pengunjung Wisata</span>
+        <div class="leading-tight">
+          <span class="text-sm sm:text-base font-extrabold tracking-tight text-white block">Puncak Ratu</span>
+          <span class="text-[10px] font-medium text-emerald-300/80 tracking-wide">Wisata &amp; Camping Mandiri</span>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="Navigasi utama">
-        <a href="#tarif" class="hover:text-brand-700 transition-colors">Tarif Resmi</a>
-        <a href="#camping" class="hover:text-brand-700 transition-colors">Rumah Camping</a>
-        <a href="#fasilitas" class="hover:text-brand-700 transition-colors">Fasilitas</a>
-        <a href="#simulasi" class="hover:text-brand-700 transition-colors">Estimasi Biaya</a>
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[#B6CCBE]" aria-label="Navigasi utama">
+        <a href="#beranda" class="hover:text-white transition-colors">Beranda</a>
+        <a href="#katalog" class="hover:text-white transition-colors">Paket Camping</a>
+        <a href="#galeri" class="hover:text-white transition-colors">Galeri City Light</a>
       </nav>
 
-      <div class="flex items-center gap-3">
+      <!-- Action Buttons: Login/Daftar Pengunjung & Login Admin -->
+      <div class="flex items-center gap-2">
+        <div id="nav-visitor-guest" class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-nav-visitor-auth"
+            class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#2E6F40] hover:bg-[#39864E] text-white text-xs font-bold transition-colors shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            <span class="hidden sm:inline">Login / Daftar Pengunjung</span>
+            <span class="sm:hidden">Masuk</span>
+          </button>
+        </div>
+
+        <div id="nav-visitor-logged" class="hidden flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-my-bookings"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1A3825] hover:bg-[#234932] border border-emerald-400/25 text-emerald-200 text-xs font-semibold transition-colors"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="nav-visitor-name" class="max-w-[110px] truncate">Pengunjung</span>
+            <span class="hidden sm:inline text-emerald-400/80">&bull; Pesanan</span>
+          </button>
+          <button
+            type="button"
+            id="btn-visitor-logout"
+            class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-rose-200 transition-colors"
+            title="Keluar akun pengunjung"
+          >
+            Keluar
+          </button>
+        </div>
+
         <a
-          href="login.html"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-950 text-white text-sm font-semibold hover:bg-brand-800 transition-colors shadow-sm"
+          href="login-admin.html"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-colors"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
           <span>Login Admin</span>
         </a>
@@ -65,264 +99,338 @@
   </header>
 
   <main class="flex-1">
-    <!-- Hero Section -->
-    <section class="hero-pattern text-white relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-emerald-100 text-xs font-semibold tracking-wide">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Tarif Resmi Berlaku Sejak 1 Januari 2026
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Nikmati Ketenangan Alam &amp; Pengalaman Camping di <span class="text-emerald-300">DesaWise</span>
-            </h1>
-            <p class="text-emerald-100/85 text-base sm:text-lg max-w-2xl leading-relaxed">
-              Informasi resmi tarif tiket masuk, retribusi parkir, ketersediaan 7 unit rumah camping, serta fasilitas pendukung wisata alam yang bersih dan nyaman untuk keluarga maupun rombongan.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#tarif"
-                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-bold text-sm transition-colors shadow-lg shadow-emerald-950/30"
-              >
-                Lihat Tarif Resmi
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </a>
-              <a
-                href="#camping"
-                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition-colors"
-              >
-                Cek Ketersediaan Camping
-              </a>
-            </div>
-          </div>
+    <!-- Hero Banner Puncak Ratu -->
+    <section
+      id="beranda"
+      class="puncak-hero relative overflow-hidden bg-[#0F2316]"
+      style="background-color: #0F2316; background-image: linear-gradient(180deg, rgba(10, 24, 15, 0.56) 0%, rgba(15, 35, 22, 0.66) 55%, rgba(15, 35, 22, 0.95) 100%), url('assets/images/hero-puncak-ratu.jpg'), url('assets/images/camping-ground.jpg'); background-size: cover; background-position: center 45%;"
+    >
+      <!-- Gambar Latar Hero + Fallback Aman -->
+      <img
+        src="assets/images/hero-puncak-ratu.jpg"
+        alt=""
+        aria-hidden="true"
+        onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='assets/images/camping-ground.jpg';}else{this.style.display='none';}"
+        class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      />
+      <!-- Overlay Gradasi Gelap agar Teks Putih Selalu Kontras -->
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-[#0A180F]/60 via-[#0F2316]/65 to-[#0F2316]/95 pointer-events-none"
+        aria-hidden="true"
+      ></div>
 
-          <!-- Quick Overview Card -->
-          <div class="lg:col-span-5">
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-5 shadow-2xl">
-              <div class="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <p class="text-xs uppercase tracking-wider text-emerald-200/80 font-semibold">Ringkasan Layanan</p>
-                  <h2 class="text-lg font-bold text-white mt-0.5">Info Cepat Pengunjung</h2>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-400/20 text-emerald-200 text-xs font-semibold border border-emerald-400/30">
-                  Buka Setiap Hari
-                </span>
-              </div>
+      <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-28 sm:py-36 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-[11px] font-bold uppercase tracking-widest text-emerald-100 mb-5">
+          <span class="text-emerald-300">&#10022;</span>
+          <span>Wisata Alam &amp; Camping</span>
+        </div>
 
-              <div class="grid grid-cols-2 gap-3.5">
-                <div class="rounded-xl bg-brand-950/50 border border-white/10 p-3.5">
-                  <p class="text-xs text-emerald-200/75">Tiket Masuk</p>
-                  <p class="text-xl font-extrabold text-white mt-1">Rp 10.000</p>
-                  <p class="text-[11px] text-emerald-200/70 mt-0.5">per orang</p>
-                </div>
-                <div class="rounded-xl bg-brand-950/50 border border-white/10 p-3.5">
-                  <p class="text-xs text-emerald-200/75">Parkir Kendaraan</p>
-                  <p class="text-xl font-extrabold text-white mt-1">Rp 5.000</p>
-                  <p class="text-[11px] text-emerald-200/70 mt-0.5">motor / mobil</p>
-                </div>
-                <div class="rounded-xl bg-brand-950/50 border border-white/10 p-3.5">
-                  <p class="text-xs text-emerald-200/75">Camping Kecil (6 Unit)</p>
-                  <p class="text-xl font-extrabold text-emerald-300 mt-1">Rp 30.000</p>
-                  <p class="text-[11px] text-emerald-200/70 mt-0.5">kapasitas 4 orang / malam</p>
-                </div>
-                <div class="rounded-xl bg-brand-950/50 border border-white/10 p-3.5">
-                  <p class="text-xs text-emerald-200/75">Camping Besar (1 Unit)</p>
-                  <p class="text-xl font-extrabold text-amber-300 mt-1">Rp 100.000</p>
-                  <p class="text-[11px] text-emerald-200/70 mt-0.5">kapasitas 10 orang / malam</p>
-                </div>
-              </div>
+        <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.14] drop-shadow-lg">
+          Selamat Datang di Wisata &amp;<br class="hidden sm:inline" />
+          Camping Mandiri Puncak Ratu
+        </h1>
 
-              <div class="flex items-center justify-between text-xs text-emerald-100/80 pt-1">
-                <span>Total 7 Unit Camping &bull; 4 Fasilitas Umum</span>
-                <span id="hero-available-badge" class="font-semibold text-emerald-300">7/7 Unit Tersedia</span>
-              </div>
-            </div>
-          </div>
+        <p class="mt-4 text-sm sm:text-base text-emerald-100/90 max-w-xl mx-auto leading-relaxed drop-shadow">
+          Nikmati Pemandangan Indah dan Suasana Alam yang Asri
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href="#katalog"
+            class="btn-forest inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#2E6F40] hover:bg-[#39864E] text-white text-sm font-bold shadow-lg shadow-black/35 transition-colors"
+            style="background-color: #2E6F40; color: #ffffff;"
+          >
+            Lihat Paket Wisata
+          </a>
+          <a
+            href="#bar-tiket"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-black/40 hover:bg-black/55 backdrop-blur-sm border border-white/30 text-white text-sm font-semibold transition-colors"
+          >
+            Tiket Masuk
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Tarif Resmi -->
-    <section id="tarif" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Daftar Harga Transparan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Informasi Tarif Resmi Wisata</h2>
-          <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
-            Seluruh tarif layanan mengacu pada ketetapan resmi pengelola DesaWise (<code class="font-mono-code text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">master_tarif_layanan</code>).
-          </p>
-        </div>
-        <div class="inline-flex items-center gap-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl self-start sm:self-auto">
-          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Tarif Aktif &bull; Berlaku 2026-01-01
-        </div>
-      </div>
-
-      <div id="tarif-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <!-- Rendered by assets/js/portal.js -->
-      </div>
-    </section>
-
-    <!-- Section 2: Katalog 7 Unit Rumah Camping -->
-    <section id="camping" class="py-16 sm:py-20 bg-white border-y border-slate-200/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+    <!-- Bar Info Harga Tiket Masuk (Aktif dari API master_tarif_layanan) -->
+    <section id="bar-tiket" class="bg-[#152E1E] border-y border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-xl bg-[#2E6F40]/35 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
+            </svg>
+          </span>
           <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Akomodasi Alam</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Katalog Ketersediaan Rumah Camping</h2>
-            <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
-              Tersedia total <strong>7 unit rumah camping</strong>: 6 unit tipe kecil (kapasitas 4 orang) dan 1 unit tipe besar (kapasitas 10 orang).
+            <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300/80">Harga Tiket Masuk</p>
+            <p class="text-xl font-extrabold text-white leading-tight">
+              <span id="bar-harga-tiket">Rp 10.000</span>
+              <span class="text-xs font-medium text-[#9DB5A6]">/ orang</span>
             </p>
           </div>
-
-          <!-- Filter & Date Check Bar -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="Filter tipe unit">
-              <button type="button" data-filter="all" class="camping-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-900 shadow-sm transition-all">
-                Semua (7)
-              </button>
-              <button type="button" data-filter="kecil" class="camping-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
-                Kecil (6)
-              </button>
-              <button type="button" data-filter="besar" class="camping-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
-                Besar (1)
-              </button>
-            </div>
-          </div>
         </div>
 
-        <!-- Optional Check-in/Check-out Availability Checker -->
-        <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70 flex flex-col md:flex-row md:items-end gap-4 justify-between">
-          <div class="grid sm:grid-cols-2 gap-4 flex-1 max-w-xl">
-            <div>
-              <label for="portal-cek-checkin" class="block text-xs font-semibold text-slate-700 mb-1">Cek Tanggal Check-in</label>
-              <input
-                type="date"
-                id="portal-cek-checkin"
-                class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800"
-              />
-            </div>
-            <div>
-              <label for="portal-cek-checkout" class="block text-xs font-semibold text-slate-700 mb-1">Cek Tanggal Check-out</label>
-              <input
-                type="date"
-                id="portal-cek-checkout"
-                class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800"
-              />
-            </div>
-          </div>
-          <div class="flex items-center justify-between md:justify-end gap-4">
-            <div id="portal-cek-info" class="text-xs text-emerald-900 font-medium">
-              Menampilkan status ketersediaan untuk <strong>1 malam</strong>.
-            </div>
-            <button
-              type="button"
-              id="portal-reset-dates"
-              class="text-xs font-semibold text-brand-700 hover:text-brand-900 underline underline-offset-2 shrink-0"
-            >
-              Reset Tanggal
-            </button>
-          </div>
-        </div>
+        <p class="text-xs text-[#9DB5A6] text-center md:text-left">
+          Tiket masuk tidak termasuk biaya menginap atau sewa paket camping
+        </p>
 
-        <!-- 7 Unit Cards Grid -->
-        <div id="camping-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          <!-- Rendered by assets/js/portal.js -->
-        </div>
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F2316] border border-white/10 text-[11px] font-semibold text-emerald-200 shrink-0">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Wisata &amp; Camping</span>
+        </span>
       </div>
     </section>
 
-    <!-- Section 3: 4 Fasilitas Wisata -->
-    <section id="fasilitas" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Section: Katalog Paket Camping (2 Kartu Utama Berdampingan sesuai Referensi 1) -->
+    <section id="katalog" class="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-widest text-brand-700">Kenyamanan Pengunjung</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Fasilitas Pendukung Wisata</h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-2">
-          Seluruh fasilitas umum di kawasan DesaWise dalam kondisi aktif dan siap digunakan oleh pengunjung.
+        <span class="inline-block px-3.5 py-1 rounded-full bg-[#193524] border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+          Pilihan Paket
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3 tracking-tight">Katalog Paket Camping</h2>
+        <p class="text-sm text-[#9DB5A6] mt-2.5">
+          Pilih paket sesuai kebutuhan dan nikmati pengalaman camping yang tak terlupakan di Puncak Ratu.
         </p>
       </div>
 
-      <div id="fasilitas-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <!-- Rendered by assets/js/portal.js -->
+      <!-- 2 Main Side-by-Side Cards -->
+      <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+        <!-- PAKET 1: Sewa Rumah Camping (A-Frame) -->
+        <article class="forest-card rounded-3xl overflow-hidden shadow-xl shadow-black/35 flex flex-col justify-between group hover:border-emerald-400/35 transition-all">
+          <div>
+            <div class="relative h-60 sm:h-64 overflow-hidden">
+              <img
+                src="assets/images/aframe-camping.jpg"
+                alt="Sewa Rumah Camping (A-Frame) Puncak Ratu"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#142B1D] via-transparent to-black/25"></div>
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#2E6F40] text-white text-[11px] font-bold shadow">
+                Paket 1
+              </span>
+              <span id="badge-avail-aframe" class="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-emerald-300">
+                7/7 Unit Tersedia
+              </span>
+            </div>
+
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white">Sewa Rumah Camping (A-Frame)</h3>
+              <p class="text-xs text-[#9DB5A6] mt-1.5 flex items-start gap-1.5">
+                <span class="text-emerald-400 font-bold mt-0.5">&#10003;</span>
+                <span>Kapasitas 2-3 Orang, Pemandangan Bukit, Area Asri &amp; Aman</span>
+              </p>
+
+              <p class="text-[10px] font-bold uppercase tracking-widest text-[#8AA695] mt-5 mb-2.5">Pilihan Unit</p>
+              <div class="space-y-2.5">
+                <div
+                  role="button"
+                  tabindex="0"
+                  data-tier-select="kecil"
+                  class="unit-tier-row is-selected forest-card-inner rounded-xl px-4 py-3 flex items-center justify-between"
+                >
+                  <div>
+                    <p class="text-sm font-bold text-white">Unit Standar</p>
+                    <p class="text-[11px] text-[#9DB5A6]" id="tier-cap-kecil">Kapasitas 2-4 orang</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-lg font-extrabold text-[#4ADE80]" id="card-harga-kecil">Rp 30.000</p>
+                    <p class="text-[10px] text-[#9DB5A6]">/ malam</p>
+                  </div>
+                </div>
+
+                <div
+                  role="button"
+                  tabindex="0"
+                  data-tier-select="besar"
+                  class="unit-tier-row forest-card-inner rounded-xl px-4 py-3 flex items-center justify-between"
+                >
+                  <div>
+                    <p class="text-sm font-bold text-white">Unit Besar</p>
+                    <p class="text-[11px] text-[#9DB5A6]" id="tier-cap-besar">Kapasitas hingga 10 orang</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-lg font-extrabold text-[#4ADE80]" id="card-harga-besar">Rp 100.000</p>
+                    <p class="text-[10px] text-[#9DB5A6]">/ malam</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6 pt-1">
+            <button
+              type="button"
+              id="btn-book-aframe"
+              data-book-paket="aframe"
+              data-book-tipe="kecil"
+              class="btn-booking-trigger btn-forest w-full py-3 rounded-xl text-sm font-bold shadow-md shadow-black/25 flex items-center justify-center gap-2"
+            >
+              <span>Lihat Detail &amp; Booking</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- PAKET 2: Kavling Tenda Camping Mandiri -->
+        <article class="forest-card rounded-3xl overflow-hidden shadow-xl shadow-black/35 flex flex-col justify-between group hover:border-emerald-400/35 transition-all">
+          <div>
+            <div class="relative h-60 sm:h-64 overflow-hidden">
+              <img
+                src="assets/images/camping-ground.jpg"
+                alt="Kavling Tenda Camping Mandiri Puncak Ratu"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#142B1D] via-transparent to-black/25"></div>
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#2E6F40] text-white text-[11px] font-bold shadow">
+                Paket 2
+              </span>
+            </div>
+
+            <div class="p-6">
+              <h3 class="text-xl font-extrabold text-white">Kavling Tenda Camping Mandiri</h3>
+              <p class="text-xs text-[#9DB5A6] mt-1.5 flex items-start gap-1.5">
+                <span class="text-emerald-400 font-bold mt-0.5">&#10003;</span>
+                <span>Bebas Bawa Tenda Sendiri, Lampu Penerangan, Area Api Unggun</span>
+              </p>
+
+              <p class="text-[10px] font-bold uppercase tracking-widest text-[#8AA695] mt-5 mb-2.5">Harga</p>
+              <div class="space-y-2.5">
+                <div class="forest-card-inner rounded-xl px-4 py-3 flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-bold text-white">Kavling Tenda Mandiri</p>
+                    <p class="text-[11px] text-[#9DB5A6]">Bawa tenda sendiri</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-lg font-extrabold text-[#4ADE80]" id="card-harga-kavling">Rp 35.000</p>
+                    <p class="text-[10px] text-[#9DB5A6]">/ orang</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6 pt-1">
+            <button
+              type="button"
+              id="btn-book-kavling"
+              data-book-paket="kavling"
+              data-book-tipe="kecil"
+              class="btn-booking-trigger btn-forest w-full py-3 rounded-xl text-sm font-bold shadow-md shadow-black/25 flex items-center justify-center gap-2"
+            >
+              <span>Lihat Detail &amp; Booking</span>
+            </button>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- Section 4: Estimasi Biaya Pengunjung (Helper) -->
-    <section id="simulasi" class="pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="rounded-3xl bg-brand-950 text-white p-6 sm:p-10 shadow-xl overflow-hidden relative">
-        <div class="grid lg:grid-cols-12 gap-8 items-center relative z-10">
-          <div class="lg:col-span-5 space-y-3">
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">
-              Simulasi Cepat
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hitung Estimasi Biaya Kunjungan Anda</h2>
-            <p class="text-emerald-100/75 text-sm leading-relaxed">
-              Perkiraan biaya tiket masuk, parkir kendaraan, dan sewa rumah camping berdasarkan tarif resmi DesaWise sebelum Anda berkunjung.
-            </p>
+    <!-- Section: Galeri Keunggulan — Pemandangan City Light yang Memukau -->
+    <section id="galeri" class="py-16 sm:py-20 bg-[#0C1D12] border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-[#193524] border border-emerald-400/20 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+            Galeri Keunggulan
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3 tracking-tight">
+            Pemandangan City Light yang Memukau
+          </h2>
+          <p class="text-sm text-[#9DB5A6] mt-2">
+            Nikmati panorama kota dari ketinggian &mdash; pesona Puncak Ratu saat malam tiba.
+          </p>
+        </div>
+
+        <!-- Bento Grid matching Reference Image 1 -->
+        <div class="grid md:grid-cols-12 gap-4">
+          <figure class="md:col-span-7 relative rounded-2xl overflow-hidden border border-white/10 min-h-[260px] sm:min-h-[350px] group">
+            <img
+              src="assets/images/citylight-panorama.jpg"
+              alt="Puncak Ratu — Panorama Malam"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <figcaption class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent">
+              <span class="text-xs sm:text-sm font-bold text-white">Puncak Ratu &mdash; Panorama Malam</span>
+            </figcaption>
+          </figure>
+
+          <div class="md:col-span-5 grid grid-rows-2 gap-4">
+            <figure class="relative rounded-2xl overflow-hidden border border-white/10 min-h-[165px] group">
+              <img
+                src="assets/images/citylight-view.jpg"
+                alt="Pengalaman Menyaksikan City Light"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/85 via-black/35 to-transparent">
+                <span class="text-xs font-semibold text-white">Pengalaman Menyaksikan City Light</span>
+              </figcaption>
+            </figure>
+
+            <figure class="relative rounded-2xl overflow-hidden border border-white/10 min-h-[165px] group">
+              <img
+                src="assets/images/hero-puncak-ratu.jpg"
+                alt="Dua Pengunjung Menikmati Pemandangan"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black/85 via-black/35 to-transparent">
+                <span class="text-xs font-semibold text-white">Dua Pengunjung Menikmati Pemandangan</span>
+              </figcaption>
+            </figure>
           </div>
+        </div>
 
-          <div class="lg:col-span-7 bg-white text-slate-900 rounded-2xl p-5 sm:p-6 shadow-lg">
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label for="sim-orang" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pengunjung (Orang)</label>
-                <input type="number" id="sim-orang" min="0" value="4" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label for="sim-kendaraan" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Kendaraan (Motor/Mobil)</label>
-                <input type="number" id="sim-kendaraan" min="0" value="2" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label for="sim-tipe-camping" class="block text-xs font-semibold text-slate-700 mb-1">Tipe Rumah Camping</label>
-                <select id="sim-tipe-camping" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                  <option value="none">Tidak Sewa Camping</option>
-                  <option value="TRF-03" selected>Rumah Camping Kecil (Rp 30.000/malam)</option>
-                  <option value="TRF-04">Rumah Camping Besar (Rp 100.000/malam)</option>
-                </select>
-              </div>
-              <div>
-                <label for="sim-malam" class="block text-xs font-semibold text-slate-700 mb-1">Lama Menginap (Malam)</label>
-                <input type="number" id="sim-malam" min="0" value="1" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-            </div>
-
-            <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div id="sim-breakdown" class="text-xs text-slate-500">
-                Tiket Rp 40.000 + Parkir Rp 10.000 + Camping Rp 30.000
-              </div>
-              <div class="text-right">
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Total Estimasi</span>
-                <span id="sim-total" class="text-2xl font-extrabold text-brand-700">Rp 80.000</span>
-              </div>
-            </div>
+        <!-- 4 Highlight Strip (Matching reference bottom pill bar) -->
+        <div class="mt-6 rounded-2xl bg-[#142B1D] border border-white/10 px-4 py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 text-center text-xs font-semibold text-[#D1E5D8]">
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-amber-300">&#9733;</span>
+            <span>Pesona City Light</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-emerald-400">&#9968;</span>
+            <span>Panorama Bukit yang Indah</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-sky-300">&#9790;</span>
+            <span>Suasana Malam yang Tenang</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-amber-400">&#128293;</span>
+            <span>Area Api Unggun</span>
           </div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Modal Pesanan Saya (Pengunjung yang Sudah Login) -->
+  <div id="my-bookings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#13291B] border border-white/15 shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 bg-[#2E6F40] flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-emerald-100/80 font-semibold">Riwayat Reservasi</p>
+          <h3 class="text-base font-extrabold text-white">Pesanan Camping Saya</h3>
+        </div>
+        <button type="button" id="close-my-bookings" class="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/35 text-white flex items-center justify-center" aria-label="Tutup">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="my-bookings-list" class="p-5 max-h-[70vh] overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-slate-800">DesaWise</span>
-        <span>&bull;</span>
-        <span>Sistem Operasional &amp; Analitik Wisata</span>
-      </div>
-      <div class="flex items-center gap-5">
-        <a href="#tarif" class="hover:text-brand-700 transition-colors">Tarif</a>
-        <a href="#camping" class="hover:text-brand-700 transition-colors">Camping</a>
-        <a href="#fasilitas" class="hover:text-brand-700 transition-colors">Fasilitas</a>
-        <a href="login.html" class="font-semibold text-brand-700 hover:text-brand-900 transition-colors">Portal Admin &rarr;</a>
-      </div>
+  <footer class="bg-[#0B1A10] border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center space-y-2">
+      <p class="text-sm font-extrabold text-white">Wisata &amp; Camping Mandiri Puncak Ratu</p>
+      <p class="text-xs text-[#9DB5A6]">
+        Tiket Masuk: <span id="footer-harga-tiket">Rp 10.000</span> / orang &nbsp;|&nbsp; Sewa A-Frame: mulai <span id="footer-harga-kecil">Rp 30.000</span> / malam &nbsp;|&nbsp; Kavling Tenda: Rp 35.000 / orang
+      </p>
+      <p class="text-[11px] text-[#6E8A78] pt-1">
+        &copy; Puncak Ratu &mdash; Hak Cipta Dilindungi
+      </p>
     </div>
   </footer>
 
-  <script src="assets/js/master-data.js"></script>
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/portal.js"></script>
 </body>
 </html>

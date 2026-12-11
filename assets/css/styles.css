@@ -1,14 +1,18 @@
-/* DesaWise — Custom Design Tokens & Utility Enhancements */
+/* DesaWise — Wisata & Camping Mandiri Puncak Ratu
+ * Tema: Dark Forest Green (#0F2316) & Accent Forest Green (#2E6F40)
+ */
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --dw-emerald-950: #062c22;
-  --dw-emerald-900: #0b3f31;
-  --dw-emerald-700: #047857;
-  --dw-emerald-600: #059669;
-  --dw-emerald-50: #ecfdf5;
-  --dw-amber-500: #f59e0b;
-  --dw-surface: #f8faf9;
+  --pr-bg-deep: #0F2316;
+  --pr-bg-card: #152E1E;
+  --pr-bg-elevated: #1A3825;
+  --pr-border: rgba(255, 255, 255, 0.09);
+  --pr-accent: #2E6F40;
+  --pr-accent-hover: #38854D;
+  --pr-accent-light: #4ADE80;
+  --pr-text-main: #F3F8F5;
+  --pr-text-muted: #9DB5A6;
 }
 
 html {
@@ -16,9 +20,9 @@ html {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-body {
-  background-color: var(--dw-surface);
-  color: #1c2421;
+body.theme-forest {
+  background-color: var(--pr-bg-deep);
+  color: var(--pr-text-main);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -26,60 +30,107 @@ body {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Hero subtle botanical grid pattern */
-.hero-pattern {
-  background-color: #062c22;
+/* Hero atmospheric overlay for Puncak Ratu */
+.puncak-hero {
+  background-color: #0F2316;
   background-image:
-    radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.24) 0%, transparent 48%),
-    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    linear-gradient(180deg, rgba(10, 24, 15, 0.56) 0%, rgba(15, 35, 22, 0.62) 55%, rgba(15, 35, 22, 0.94) 100%),
+    url('../images/hero-puncak-ratu.jpg');
+  background-size: cover;
+  background-position: center 45%;
 }
 
-/* Custom subtle scrollbars */
+/* Selected unit tier card on index.html */
+.unit-tier-row {
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.unit-tier-row:hover {
+  border-color: rgba(74, 222, 128, 0.35);
+  background-color: #1F3E2B;
+}
+.unit-tier-row.is-selected {
+  border-color: rgba(74, 222, 128, 0.55);
+  background-color: #1F402C;
+}
+
+/* Subtle dark card surface */
+.forest-card {
+  background-color: #142B1D;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.forest-card-inner {
+  background-color: #1A3524;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Primary Puncak Ratu Green CTA */
+.btn-forest {
+  background-color: #2E6F40;
+  color: #ffffff;
+  transition: background-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+}
+.btn-forest:hover {
+  background-color: #39864E;
+}
+.btn-forest:active {
+  transform: translateY(1px);
+}
+
+/* Custom dark/light scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #eef2f0;
+  background: #0b1b11;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5d1;
+  background: #284b34;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a39e;
+  background: #386b49;
 }
 
-/* Smooth focus rings for form fields */
+/* Form controls */
 .dw-input {
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 .dw-input:focus {
   outline: none;
-  border-color: #059669;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+  border-color: #2E6F40;
+  box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.22);
 }
 .dw-input[readonly] {
-  background-color: #f3f6f4;
-  color: #33413c;
+  background-color: #f1f5f2;
+  color: #2a3b30;
   cursor: default;
 }
 
-/* Radio card selection styling */
+/* Radio card highlight */
 .radio-card input:checked + .radio-card-box {
-  border-color: #059669;
-  background-color: #ecfdf5;
-  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+  border-color: #2E6F40;
+  background-color: #e9f6ed;
+  color: #10381e;
+  box-shadow: 0 0 0 2px rgba(46, 111, 64, 0.2);
 }
 
-/* Subtle fade-in animation for tabs and notifications */
+/* KTP Dropzone active state */
+.ktp-dropzone {
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.ktp-dropzone.drag-over {
+  border-color: #2E6F40;
+  background-color: #edf7f0;
+}
+
+/* Subtle animations */
 @keyframes fadeInSlide {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
