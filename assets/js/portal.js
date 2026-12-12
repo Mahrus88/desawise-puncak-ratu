@@ -1,304 +1,238 @@
 /**
- * DesaWise — Portal Pengunjung (index.html)
- * Merender Master Tarif, Katalog 7 Unit Rumah Camping, 4 Fasilitas Wisata, dan Simulasi Estimasi Biaya.
+ * DesaWise / Puncak Ratu — Logika Halaman Utama (index.html)
+ * Terhubung langsung ke api/master.php, api/auth.php, dan api/sewa-camping.php?mine=1.
+ * Menjalankan gerbang Login/Registrasi Pengunjung saat tombol "Lihat Detail & Booking" diklik.
  */
 
 (function () {
   'use strict';
 
-  const DW = window.DesaWise;
-  if (!DW) return;
+  const App = window.DesaWiseApp;
+  if (!App) return;
 
-  let activeFilter = 'all';
+  function renderNavAuth(user) {
+    const guestEl = document.getElementById('nav-visitor-guest');
+    const loggedEl = document.getElementById('nav-visitor-logged');
+    const nameEl = document.getElementById('nav-visitor-name');
 
-  const TARIF_META = {
-    'TRF-01': {
-      badge: 'Tiket Masuk',
-      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" /></svg>`,
-    },
-    'TRF-02': {
-      badge: 'Retribusi Parkir',
-      badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
-      icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" /></svg>`,
-    },
-    'TRF-03': {
-      badge: 'Camping Kecil',
-      badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
-      icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20l9-16 9 16H3zm9-9v9" /></svg>`,
-    },
-    'TRF-04': {
-      badge: 'Camping Besar',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-      icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>`,
-    },
-  };
-
-  const FASILITAS_ICONS = {
-    'FAS-01': `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 2-4 4.2-4 6.5V20h8V9.5C16 7.2 14.5 5 12 3zM5 20h14M9 20v-4a3 3 0 016 0v4" /></svg>`,
-    'FAS-02': `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zm5 3v10M8.5 10.5h.01M15.5 10.5h.01" /></svg>`,
-    'FAS-03': `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M6 12V7a3 3 0 016 0v1m-6 4v4a4 4 0 004 4h4a4 4 0 004-4v-4M14 16v.01M10 16v.01" /></svg>`,
-    'FAS-04': `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20l6.5-12L16 20H3zm10.5 0L18 11.5 21 20h-7.5zM2 20h20" /></svg>`,
-  };
-
-  function renderTarifCards() {
-    const container = document.getElementById('tarif-grid');
-    if (!container) return;
-
-    container.innerHTML = DW.MASTER_TARIF_LAYANAN.map((item) => {
-      const meta = TARIF_META[item.id_tarif] || TARIF_META['TRF-01'];
-      return `
-        <article class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="w-10 h-10 rounded-xl bg-emerald-50 text-brand-700 flex items-center justify-center">
-                ${meta.icon}
-              </span>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${meta.badgeClass}">
-                ${meta.badge}
-              </span>
-            </div>
-            <h3 class="text-base font-bold text-slate-900">${item.nama_item}</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.deskripsi}</p>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-slate-100">
-            <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-extrabold text-brand-950">${DW.formatIDR(item.tarif_idr)}</span>
-              <span class="text-xs font-medium text-slate-500">${item.label_satuan}</span>
-            </div>
-            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 font-mono-code">
-              <span>${item.id_tarif}</span>
-              <span>${item.kode_item}</span>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
+    if (user && user.role === 'pengunjung') {
+      guestEl?.classList.add('hidden');
+      loggedEl?.classList.remove('hidden');
+      if (nameEl) nameEl.textContent = user.nama || user.username;
+    } else {
+      guestEl?.classList.remove('hidden');
+      loggedEl?.classList.add('hidden');
+    }
   }
 
-  function renderCampingUnits() {
-    const container = document.getElementById('camping-grid');
-    const heroBadge = document.getElementById('hero-available-badge');
-    const infoEl = document.getElementById('portal-cek-info');
-    if (!container) return;
+  function renderMasterCatalog(masterData) {
+    const tarifList = masterData.master_tarif_layanan || [];
+    const unitList = masterData.master_unit_camping || [];
 
-    const checkinInput = document.getElementById('portal-cek-checkin');
-    const checkoutInput = document.getElementById('portal-cek-checkout');
-    const checkin = checkinInput ? checkinInput.value : DW.getTodayLocalISO();
-    const checkout = checkoutInput ? checkoutInput.value : DW.addDaysISO(checkin, 1);
-    const nights = DW.diffDaysISO(checkin, checkout);
+    const findTarif = (id) => tarifList.find((t) => t.id_tarif === id);
+    const tTiket = findTarif('TRF-01');
+    const tKecil = findTarif('TRF-03');
+    const tBesar = findTarif('TRF-04');
 
-    const bookings = DW.loadRecords(DW.STORAGE_KEYS.SEWA_CAMPING);
+    if (tTiket) {
+      const formatted = App.formatIDR(tTiket.tarif_idr);
+      const barTiket = document.getElementById('bar-harga-tiket');
+      const footerTiket = document.getElementById('footer-harga-tiket');
+      if (barTiket) barTiket.textContent = formatted;
+      if (footerTiket) footerTiket.textContent = formatted;
+    }
 
-    if (infoEl) {
-      if (nights >= 1) {
-        infoEl.innerHTML = `Ketersediaan untuk <strong>${checkin}</strong> s.d. <strong>${checkout}</strong> (<strong>${nights} malam</strong>).`;
-      } else {
-        infoEl.innerHTML = `<span class="text-rose-600 font-semibold">Tanggal check-out harus lebih besar dari check-in (minimal 1 malam).</span>`;
+    if (tKecil) {
+      const formatted = App.formatIDR(tKecil.tarif_idr);
+      const cardKecil = document.getElementById('card-harga-kecil');
+      const footerKecil = document.getElementById('footer-harga-kecil');
+      if (cardKecil) cardKecil.textContent = formatted;
+      if (footerKecil) footerKecil.textContent = formatted;
+    }
+
+    if (tBesar) {
+      const cardBesar = document.getElementById('card-harga-besar');
+      if (cardBesar) cardBesar.textContent = App.formatIDR(tBesar.tarif_idr);
+    }
+
+    // Sinkronkan kapasitas & ketersediaan real-time dari master_unit_camping
+    const kecilUnits = unitList.filter((u) => u.tipe_unit === 'kecil');
+    const besarUnits = unitList.filter((u) => u.tipe_unit === 'besar');
+    const totalAvail = unitList.filter((u) => u.is_available !== false && u.status_unit === 'tersedia').length;
+
+    const badgeAframe = document.getElementById('badge-avail-aframe');
+    if (badgeAframe && unitList.length > 0) {
+      badgeAframe.textContent = `${totalAvail}/${unitList.length} Unit Tersedia`;
+    }
+
+    if (kecilUnits.length > 0) {
+      const capK = kecilUnits[0].kapasitas_orang || 4;
+      const availK = kecilUnits.filter((u) => u.is_available !== false && u.status_unit === 'tersedia').length;
+      const capKecilEl = document.getElementById('tier-cap-kecil');
+      if (capKecilEl) capKecilEl.textContent = `Kapasitas 2-${capK} orang • ${availK}/${kecilUnits.length} tersedia`;
+    }
+
+    if (besarUnits.length > 0) {
+      const capB = besarUnits[0].kapasitas_orang || 8;
+      const availB = besarUnits.filter((u) => u.is_available !== false && u.status_unit === 'tersedia').length;
+      const capBesarEl = document.getElementById('tier-cap-besar');
+      if (capBesarEl) capBesarEl.textContent = `Kapasitas hingga ${capB} orang • ${availB}/${besarUnits.length} tersedia`;
+    }
+
+    // Jika ada tarif kavling di master_tarif_layanan, sinkronkan otomatis
+    const tKavling = tarifList.find((t) => /kavling|tenda/i.test(String(t.kode_item || '') + ' ' + String(t.nama_item || '')));
+    if (tKavling) {
+      const cardKavling = document.getElementById('card-harga-kavling');
+      if (cardKavling) cardKavling.textContent = App.formatIDR(tKavling.tarif_idr);
+    }
+  }
+
+  async function handleBookingNavigation(paket, tipe, unitId) {
+    const today = App.getTodayLocalISO();
+    const tomorrow = App.addDaysISO(today, 1);
+
+    const params = new URLSearchParams();
+    if (paket) params.set('paket', paket);
+    if (tipe) params.set('tipe', tipe);
+    if (unitId) params.set('unit', unitId);
+    params.set('checkin', today);
+    params.set('checkout', tomorrow);
+    const targetUrl = `booking.html?${params.toString()}`;
+
+    // Verifikasi sesi login pengunjung secara real-time melalui api/auth.php?action=me
+    const user = await App.fetchCurrentUser();
+    renderNavAuth(user);
+    if (!user || user.role !== 'pengunjung') {
+      window.location.href = `login.html?redirect=${encodeURIComponent(targetUrl)}`;
+      return;
+    }
+
+    window.location.href = targetUrl;
+  }
+
+  function initTierSelection() {
+    const tierRows = document.querySelectorAll('[data-tier-select]');
+    const btnAframe = document.getElementById('btn-book-aframe');
+
+    function selectTier(tier) {
+      tierRows.forEach((row) => {
+        row.classList.toggle('is-selected', row.dataset.tierSelect === tier);
+      });
+      if (btnAframe) {
+        btnAframe.dataset.bookTipe = tier;
       }
     }
 
-    let availableCountAll = 0;
-    const enrichedUnits = DW.MASTER_UNIT_CAMPING.map((unit) => {
-      const tarif = DW.getTarifById(unit.id_tarif);
-      const conflict = nights >= 1 ? DW.findCampingConflict(unit.id_unit, checkin, checkout, bookings) : null;
-      const isAvailable = unit.status_unit === 'tersedia' && !conflict;
-      if (isAvailable) availableCountAll += 1;
-      return { unit, tarif, conflict, isAvailable };
-    });
-
-    if (heroBadge) {
-      heroBadge.textContent = `${availableCountAll}/${DW.MASTER_UNIT_CAMPING.length} Unit Tersedia`;
-    }
-
-    const filtered = enrichedUnits.filter(({ unit }) => {
-      if (activeFilter === 'all') return true;
-      return unit.tipe_unit === activeFilter;
-    });
-
-    container.innerHTML = filtered
-      .map(({ unit, tarif, conflict, isAvailable }) => {
-        const isLarge = unit.tipe_unit === 'besar';
-        const statusBadge = isAvailable
-          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia
-             </span>`
-          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Terisi (${conflict.status_sewa})
-             </span>`;
-
-        const typePill = isLarge
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900">Tipe Besar</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-900">Tipe Kecil</span>`;
-
-        const estimatedStay =
-          nights >= 1 && tarif
-            ? `<p class="text-[11px] text-slate-500 mt-1">Estimasi ${nights} malam: <strong class="text-slate-700">${DW.formatIDR(nights * tarif.tarif_idr)}</strong></p>`
-            : '';
-
-        return `
-          <article class="rounded-2xl border ${isLarge ? 'border-amber-200 bg-gradient-to-b from-amber-50/40 to-white' : 'border-slate-200 bg-white'} p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between animate-fade-in">
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-3">
-                ${typePill}
-                ${statusBadge}
-              </div>
-
-              <h3 class="text-base font-bold text-slate-900">${unit.nama_unit}</h3>
-              <p class="text-xs font-mono-code text-slate-400 mt-0.5">${unit.kode_unit} &bull; ${unit.id_unit}</p>
-
-              <div class="mt-4 space-y-2 text-xs text-slate-600">
-                <div class="flex items-center gap-2">
-                  <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
-                  <span>Kapasitas: <strong class="text-slate-800">${unit.kapasitas_orang} orang</strong></span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
-                  <span>${unit.keterangan}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-5 pt-3.5 border-t border-slate-100">
-              <div class="flex items-baseline justify-between">
-                <span class="text-lg font-extrabold text-brand-900">${tarif ? DW.formatIDR(tarif.tarif_idr) : '-'}</span>
-                <span class="text-[11px] font-medium text-slate-500">/ malam</span>
-              </div>
-              ${estimatedStay}
-              ${
-                conflict
-                  ? `<p class="text-[11px] text-amber-700 mt-1.5 bg-amber-50 rounded-lg px-2 py-1">Terjadwal: ${conflict.tanggal_checkin} s.d. ${conflict.tanggal_checkout}</p>`
-                  : ''
-              }
-            </div>
-          </article>
-        `;
-      })
-      .join('');
-  }
-
-  function renderFasilitas() {
-    const container = document.getElementById('fasilitas-grid');
-    if (!container) return;
-
-    container.innerHTML = DW.MASTER_FASILITAS.map((fas) => {
-      const icon = FASILITAS_ICONS[fas.id_fasilitas] || FASILITAS_ICONS['FAS-01'];
-      return `
-        <article class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:border-emerald-300 transition-all">
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-brand-700 flex items-center justify-center">
-              ${icon}
-            </div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${fas.status_operasional === 'aktif' ? 'Aktif' : fas.status_operasional}
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">${fas.nama_fasilitas}</h3>
-          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${fas.keterangan}</p>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${fas.label_kategori}</span>
-            <span class="font-mono-code text-slate-400">${fas.id_fasilitas} &bull; ${fas.jumlah_unit} unit</span>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function initFiltersAndDateChecker() {
-    const buttons = document.querySelectorAll('.camping-filter-btn');
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.filter || 'all';
-        buttons.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('bg-white', active);
-          b.classList.toggle('text-brand-900', active);
-          b.classList.toggle('shadow-sm', active);
-          b.classList.toggle('text-slate-600', !active);
-        });
-        renderCampingUnits();
-      });
-    });
-
-    const checkinInput = document.getElementById('portal-cek-checkin');
-    const checkoutInput = document.getElementById('portal-cek-checkout');
-    const resetBtn = document.getElementById('portal-reset-dates');
-
-    const setDefaultDates = () => {
-      const today = DW.getTodayLocalISO();
-      if (checkinInput) checkinInput.value = today;
-      if (checkoutInput) checkoutInput.value = DW.addDaysISO(today, 1);
-    };
-
-    setDefaultDates();
-
-    if (checkinInput) {
-      checkinInput.addEventListener('change', () => {
-        if (checkoutInput && checkinInput.value && checkoutInput.value <= checkinInput.value) {
-          checkoutInput.value = DW.addDaysISO(checkinInput.value, 1);
+    tierRows.forEach((row) => {
+      row.addEventListener('click', () => selectTier(row.dataset.tierSelect));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectTier(row.dataset.tierSelect);
         }
-        renderCampingUnits();
       });
-    }
-    if (checkoutInput) {
-      checkoutInput.addEventListener('change', renderCampingUnits);
-    }
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        setDefaultDates();
-        renderCampingUnits();
-      });
-    }
-  }
-
-  function initEstimator() {
-    const orangEl = document.getElementById('sim-orang');
-    const kendaraanEl = document.getElementById('sim-kendaraan');
-    const tipeEl = document.getElementById('sim-tipe-camping');
-    const malamEl = document.getElementById('sim-malam');
-    const totalEl = document.getElementById('sim-total');
-    const breakdownEl = document.getElementById('sim-breakdown');
-
-    const tarifTiket = DW.getTarifById('TRF-01').tarif_idr;
-    const tarifParkir = DW.getTarifById('TRF-02').tarif_idr;
-
-    const recalc = () => {
-      const orang = Math.max(0, parseInt(orangEl.value, 10) || 0);
-      const kendaraan = Math.max(0, parseInt(kendaraanEl.value, 10) || 0);
-      const tipe = tipeEl.value;
-      const malam = tipe === 'none' ? 0 : Math.max(0, parseInt(malamEl.value, 10) || 0);
-      malamEl.disabled = tipe === 'none';
-
-      const biayaTiket = orang * tarifTiket;
-      const biayaParkir = kendaraan * tarifParkir;
-      const tarifCamping = tipe === 'none' ? 0 : (DW.getTarifById(tipe)?.tarif_idr || 0);
-      const biayaCamping = malam * tarifCamping;
-      const total = biayaTiket + biayaParkir + biayaCamping;
-
-      if (totalEl) totalEl.textContent = DW.formatIDR(total);
-      if (breakdownEl) {
-        const parts = [
-          `Tiket ${DW.formatIDR(biayaTiket)}`,
-          `Parkir ${DW.formatIDR(biayaParkir)}`,
-        ];
-        if (biayaCamping > 0) parts.push(`Camping ${DW.formatIDR(biayaCamping)}`);
-        breakdownEl.textContent = parts.join(' + ');
-      }
-    };
-
-    [orangEl, kendaraanEl, tipeEl, malamEl].forEach((el) => {
-      if (el) el.addEventListener('input', recalc);
-      if (el) el.addEventListener('change', recalc);
     });
-    recalc();
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    renderTarifCards();
-    initFiltersAndDateChecker();
-    renderCampingUnits();
-    initEstimator();
-    renderFasilitas();
+  function attachBookingTriggers() {
+    document.querySelectorAll('.btn-booking-trigger').forEach((btn) => {
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        handleBookingNavigation(
+          btn.dataset.bookPaket || 'aframe',
+          btn.dataset.bookTipe || 'kecil',
+          btn.dataset.bookUnit || ''
+        );
+      });
+    });
+  }
+
+  async function openMyBookingsModal() {
+    const modal = document.getElementById('my-bookings-modal');
+    const listEl = document.getElementById('my-bookings-list');
+    if (!modal || !listEl) return;
+
+    modal.classList.remove('hidden');
+    listEl.innerHTML = `<p class="text-xs text-[#9DB5A6] text-center py-8">Memuat riwayat pesanan Anda...</p>`;
+
+    try {
+      const res = await App.apiRequest('api/sewa-camping.php?mine=1');
+      const rows = res.data || [];
+      if (rows.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 space-y-2">
+            <p class="text-sm font-bold text-white">Belum Ada Pesanan Camping</p>
+            <p class="text-xs text-[#9DB5A6]">Pilih paket pada katalog untuk membuat reservasi pertama Anda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeMap = {
+        booked: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+        checkin: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+        selesai: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+        batal: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+      };
+
+      listEl.innerHTML = rows
+        .map(
+          (r) => `
+          <div class="forest-card-inner rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code text-xs font-bold text-emerald-300">${App.escapeHtml(r.id_sewa_camping)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold border ${statusBadgeMap[r.status_sewa] || 'bg-white/10 text-white'}">${App.escapeHtml(r.status_sewa)}</span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1">${App.escapeHtml(r.nama_unit)} <span class="text-xs font-normal text-[#9DB5A6]">(${r.jumlah_orang || '-'} org)</span></p>
+              <p class="text-xs text-[#9DB5A6] mt-0.5">${App.formatDateIndo(r.tanggal_checkin)} &rarr; ${App.formatDateIndo(r.tanggal_checkout)} (${r.jumlah_malam} malam)</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-base font-extrabold text-[#4ADE80]">${App.formatIDR(r.total_sewa_idr)}</p>
+              <p class="text-[11px] text-[#9DB5A6]">${r.foto_ktp ? 'KTP/KTM Terunggah' : 'Tanpa Lampiran'}</p>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    } catch (err) {
+      listEl.innerHTML = `<p class="text-xs text-rose-300 text-center py-6">${App.escapeHtml(err.message || 'Gagal memuat pesanan.')}</p>`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const today = App.getTodayLocalISO();
+    const tomorrow = App.addDaysISO(today, 1);
+
+    initTierSelection();
+    attachBookingTriggers();
+
+    document.getElementById('btn-nav-visitor-auth')?.addEventListener('click', () => {
+      App.openVisitorAuthModal({
+        title: 'Masuk / Daftar Pengunjung',
+        subtitle: 'Kelola reservasi Wisata & Camping Mandiri Puncak Ratu dan pantau status pesanan Anda.',
+        redirectUrl: 'index.html',
+        onSuccess: (user) => renderNavAuth(user),
+      });
+    });
+
+    document.getElementById('btn-visitor-logout')?.addEventListener('click', async () => {
+      await App.logout();
+      renderNavAuth(null);
+    });
+
+    document.getElementById('btn-my-bookings')?.addEventListener('click', openMyBookingsModal);
+    document.getElementById('close-my-bookings')?.addEventListener('click', () => {
+      document.getElementById('my-bookings-modal')?.classList.add('hidden');
+    });
+
+    const [user, masterRes] = await Promise.all([
+      App.fetchCurrentUser(),
+      App.fetchMasterData(today, tomorrow),
+    ]);
+
+    renderNavAuth(user);
+    renderMasterCatalog(masterRes.data);
   });
 })();

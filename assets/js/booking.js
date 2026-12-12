@@ -75,7 +75,12 @@
     const currentVal = select.value;
     select.innerHTML = unitsCache
       .map((u) => {
-        const statusTag = u.is_available === false ? ' [TERISI pada tanggal ini]' : ' [Tersedia]';
+        let statusTag = ' [Tersedia]';
+        if (u.status_unit !== 'tersedia') {
+          statusTag = ` [${String(u.status_unit || 'nonaktif').toUpperCase()}]`;
+        } else if (u.is_available === false) {
+          statusTag = ' [TERISI pada tanggal ini]';
+        }
         return `<option value="${App.escapeHtml(u.id_unit)}">${App.escapeHtml(u.nama_unit)} (${App.escapeHtml(u.kode_unit)} &bull; Maks ${u.kapasitas_orang} org &bull; ${App.formatIDR(u.tarif_malam_idr)}/mlm)${statusTag}</option>`;
       })
       .join('');
@@ -149,9 +154,16 @@
     document.getElementById('bk-orang-label').textContent = `${jumlahOrang} Orang`;
     document.getElementById('bk-orang-helper').textContent = `Maks. ${maxCap} orang sesuai kapasitas unit`;
 
-    // Conflict warning
+    // Conflict or inactive unit warning
     const conflictBox = document.getElementById('booking-conflict-box');
-    if (selectedUnit.is_available === false && selectedUnit.active_booking) {
+    if (selectedUnit.status_unit !== 'tersedia') {
+      conflictBox.innerHTML = `
+        <strong>Unit Sedang Tidak Aktif (${App.escapeHtml(selectedUnit.status_unit)}):</strong>
+        ${App.escapeHtml(selectedUnit.nama_unit)} saat ini berstatus <strong>${App.escapeHtml(selectedUnit.status_unit)}</strong> oleh pengelola.
+        Silakan pilih unit lain yang bertanda <strong>[Tersedia]</strong>.
+      `;
+      conflictBox.classList.remove('hidden');
+    } else if (selectedUnit.is_available === false && selectedUnit.active_booking) {
       conflictBox.innerHTML = `
         <strong>Unit Tidak Tersedia (Double Booking Dicegah):</strong>
         ${App.escapeHtml(selectedUnit.nama_unit)} sudah terisi pada tanggal
@@ -354,13 +366,8 @@
 
       await refreshUnitsAvailability();
     } catch (err) {
-      if (err.code === 'AUTH_REQUIRED') {
-        App.openVisitorAuthModal({
-          title: 'Sesi Login Diperlukan',
-          subtitle: 'Silakan login sebagai pengunjung untuk menyelesaikan pemesanan.',
-          redirectUrl: getCurrentRelativeUrl(),
-          onSuccess: (u) => applyUserAutoFill(u),
-        });
+      if (err.code === 'AUTH_REQUIRED' || err.status === 401) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(getCurrentRelativeUrl())}`;
       } else {
         showError(err.message || 'Gagal mengirim pemesanan.', err.errors || []);
       }
@@ -442,12 +449,12 @@
     });
 
     const user = await App.fetchCurrentUser();
+    if (!user || user.role !== 'pengunjung') {
+      window.location.href = `login.html?redirect=${encodeURIComponent(getCurrentRelativeUrl())}`;
+      return;
+    }
+
     applyUserAutoFill(user);
     await refreshUnitsAvailability(paramUnit, paramTipe);
-
-    // Proteksi langsung: jika pengunjung belum login saat membuka booking.html langsung, buka pop-up Login/Registrasi Pengunjung
-    if (!user || user.role !== 'pengunjung') {
-      openAuth();
-    }
   });
 })();

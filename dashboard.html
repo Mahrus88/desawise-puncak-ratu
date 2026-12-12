@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Operasional Admin — DesaWise</title>
+  <title>Dashboard Operasional Admin — Puncak Ratu DesaWise</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-              950: '#062c22',
+            forest: {
+              950: '#0A180F',
+              900: '#0F2316',
+              850: '#142B1D',
+              800: '#193524',
+              600: '#2E6F40',
+              500: '#39864E',
+              400: '#4ADE80',
             },
           },
         },
@@ -27,25 +26,25 @@
   </script>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body class="min-h-screen bg-[#f4f7f5] flex flex-col">
-  <!-- Top Admin Header -->
-  <header class="sticky top-0 z-40 bg-brand-950 text-white border-b border-white/10 shadow-sm">
+<body class="min-h-screen bg-[#f2f6f3] text-slate-900 flex flex-col">
+  <!-- Admin Header (Dark Forest Green #0F2316) -->
+  <header class="sticky top-0 z-40 bg-[#0F2316] text-white border-b border-white/10 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <a href="dashboard.html" class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-emerald-500 text-brand-950 flex items-center justify-center shadow-sm">
+          <span class="w-9 h-9 rounded-xl bg-[#2E6F40] text-white flex items-center justify-center shadow">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 20l7-14 4 8 3-6 4 12H3z" />
             </svg>
           </span>
-          <div>
-            <span class="text-base font-extrabold tracking-tight block leading-none">DesaWise Admin</span>
-            <span class="text-[11px] text-emerald-300/80">Dashboard &amp; Pencatatan Operasional</span>
+          <div class="leading-tight">
+            <span class="text-sm sm:text-base font-extrabold tracking-tight block">Puncak Ratu &bull; Admin</span>
+            <span class="text-[11px] text-emerald-300/80">Dashboard Operasional &amp; Database MySQL</span>
           </div>
         </a>
-        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-emerald-200 border border-white/10">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-mono-code text-emerald-200 border border-white/10">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Kontrak DE/BI v1
+          db_desawise
         </span>
       </div>
 
@@ -54,21 +53,21 @@
           href="index.html"
           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-emerald-100 transition-colors"
         >
-          Portal Pengunjung
+          Lihat Website
         </a>
         <div class="flex items-center gap-2 pl-2 border-l border-white/15">
-          <div class="w-8 h-8 rounded-full bg-emerald-600/40 border border-emerald-400/40 flex items-center justify-center text-xs font-bold text-emerald-200" id="admin-avatar">
+          <div class="w-8 h-8 rounded-full bg-[#2E6F40] border border-emerald-400/40 flex items-center justify-center text-xs font-bold text-white" id="admin-avatar">
             AD
           </div>
           <div class="hidden sm:block leading-tight">
-            <p class="text-xs font-bold text-white" id="admin-username">admin</p>
-            <p class="text-[10px] text-emerald-300/80">Petugas Loket</p>
+            <p class="text-xs font-bold text-white" id="admin-name">Pengelola</p>
+            <p class="text-[10px] font-mono-code text-emerald-300/80" id="admin-role">admin</p>
           </div>
         </div>
         <button
           type="button"
           id="btn-logout"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-xs font-semibold text-rose-100 transition-colors"
+          class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-xs font-semibold text-rose-100 transition-colors"
         >
           Keluar
         </button>
@@ -77,114 +76,91 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-7">
-    <!-- Toast Feedback -->
-    <div id="dashboard-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-md rounded-2xl px-4 py-3.5 shadow-2xl border text-sm font-medium animate-fade-in" role="status"></div>
+    <!-- Toast Notification -->
+    <div id="dashboard-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-md rounded-2xl px-4 py-3.5 shadow-2xl border text-xs sm:text-sm font-semibold animate-fade-in" role="status"></div>
 
-    <!-- Section 1: Pemisahan Baseline Historis vs Statistik Transaksi Harian Baru -->
+    <!-- Section 1: Baseline Historis (TERPISAH) vs Statistik Transaksi Live MySQL -->
     <section aria-label="Ringkasan Operasional">
       <div class="grid lg:grid-cols-12 gap-5 items-stretch">
-        <!-- Kartu Baseline Historis (TERPISAH) -->
-        <div class="lg:col-span-4 rounded-2xl bg-slate-900 text-white p-5 sm:p-6 shadow-md border border-slate-800 flex flex-col justify-between relative overflow-hidden">
+        <!-- Kartu Baseline Historis -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#0F2316] text-white p-5 sm:p-6 shadow-md border border-emerald-900/40 flex flex-col justify-between">
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
                 Arsip Baseline Historis
               </span>
-              <h2 class="text-sm font-semibold text-slate-300 mt-2.5">Total Pengunjung Jan – Nov 2026</h2>
+              <h2 class="text-sm font-semibold text-emerald-100/80 mt-2.5">Total Pengunjung Jan – Nov 2026</h2>
             </div>
             <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-amber-300 shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4" />
               </svg>
             </span>
           </div>
 
           <div class="my-4">
             <p class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white" id="stat-baseline-pengunjung">21.369</p>
-            <p class="text-xs text-slate-400 mt-1">Rekap Historis Pengelola (Periode 2026-01 s.d. 2026-11)</p>
+            <p class="text-xs text-[#9DB5A6] mt-1" id="stat-baseline-meta">Rekap Historis Pengelola (2026-01-01 s.d. 2026-11-30)</p>
           </div>
 
-          <div class="pt-3 border-t border-white/10 text-[11px] text-amber-200/90 flex items-start gap-2">
-            <svg class="w-4 h-4 shrink-0 text-amber-400 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-            </svg>
-            <span><strong>Terpisah dari transaksi baru:</strong> Tidak dicampur ke tabel harian agar rekap harian &amp; pipeline ETL tetap akurat.</span>
+          <div class="pt-3 border-t border-white/10 text-[11px] text-amber-200/90">
+            <strong>Terpisah dari transaksi harian baru:</strong> Diambil dari tabel <code class="font-mono-code">rekap_baseline</code> dan tidak dicampur ke tabel transaksi harian.
           </div>
         </div>
 
-        <!-- Panel Statistik Transaksi Harian Baru -->
+        <!-- Statistik Transaksi Live MySQL (Semua Transaksi Aktif) -->
         <div class="lg:col-span-8 flex flex-col justify-between gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <h2 class="text-sm font-bold text-slate-800">Statistik Transaksi Harian Baru (Sistem Aktif)</h2>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#2E6F40]"></span>
+              <h2 class="text-sm font-bold text-slate-800">Statistik Transaksi Aktif (Live MySQL <code class="font-mono-code text-xs text-[#2E6F40]">db_desawise</code>)</h2>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-              <span class="text-slate-500" id="today-label">Tanggal Sistem: -</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-500" id="today-label">Server: -</span>
               <button
                 type="button"
-                id="btn-reset-demo"
-                class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline underline-offset-2 transition-colors"
+                id="btn-refresh-data"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-[#2E6F40] hover:text-[#2E6F40] transition-colors"
               >
-                Reset Data Simulasi
+                Segarkan Data
               </button>
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 flex-1">
-            <!-- Pengunjung Baru -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Pengunjung Baru</span>
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-brand-700 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z" /></svg>
-                </span>
-              </div>
+            <!-- Pengunjung Baru + Akun Terdaftar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-500">Pengunjung Baru</span>
               <div class="mt-3">
                 <p class="text-2xl font-extrabold text-slate-900" id="stat-new-pengunjung">0</p>
-                <p class="text-[11px] text-slate-500 mt-0.5" id="stat-new-kunjungan-count">0 transaksi tiket</p>
+                <p class="text-[11px] text-slate-500 mt-0.5" id="stat-new-kunjungan-count">0 tiket &bull; 0 akun terdaftar</p>
               </div>
             </div>
 
-            <!-- Parkir Baru -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Kendaraan Parkir</span>
-                <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25" /></svg>
-                </span>
-              </div>
+            <!-- Kendaraan Parkir -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-500">Kendaraan Parkir</span>
               <div class="mt-3">
                 <p class="text-2xl font-extrabold text-slate-900" id="stat-new-kendaraan">0</p>
                 <p class="text-[11px] text-slate-500 mt-0.5" id="stat-new-kendaraan-detail">0 motor &bull; 0 mobil</p>
               </div>
             </div>
 
-            <!-- Sewa Camping -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Reservasi Camping</span>
-                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20l9-16 9 16H3zm9-9v9" /></svg>
-                </span>
-              </div>
+            <!-- Reservasi Camping -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <span class="text-xs font-semibold text-slate-500">Reservasi Camping</span>
               <div class="mt-3">
                 <p class="text-2xl font-extrabold text-slate-900" id="stat-new-camping">0</p>
-                <p class="text-[11px] text-slate-500 mt-0.5" id="stat-new-camping-detail">0 aktif dari 7 unit</p>
+                <p class="text-[11px] text-slate-500 mt-0.5" id="stat-new-camping-detail">0 pesanan aktif (non-batal)</p>
               </div>
             </div>
 
             <!-- Pendapatan Baru -->
-            <div class="bg-emerald-700 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-100">Pendapatan Baru</span>
-                <span class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                </span>
-              </div>
+            <div class="bg-[#2E6F40] text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <span class="text-xs font-semibold text-emerald-100">Pendapatan Baru</span>
               <div class="mt-3">
                 <p class="text-xl sm:text-2xl font-extrabold tracking-tight" id="stat-new-pendapatan">Rp 0</p>
-                <p class="text-[11px] text-emerald-100/80 mt-0.5">Tidak termasuk status batal</p>
+                <p class="text-[11px] text-emerald-100/80 mt-0.5">Camping + Tiket + Parkir (non-batal)</p>
               </div>
             </div>
           </div>
@@ -192,19 +168,18 @@
       </div>
     </section>
 
-    <!-- Section 2: Workspace Pencatatan 3 Form Operasional + API Contract Inspector -->
+    <!-- Section 2: 3 Tab Operasional Utama (1. Tiket Kunjungan, 2. Parkir Kendaraan, 3. Sewa Rumah Camping) -->
     <section class="grid lg:grid-cols-12 gap-6 items-start">
-      <!-- Left: 3 Form Tabs & Panels -->
-      <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <!-- Tab Switcher -->
-        <div class="border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-4">
-          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Form Pencatatan Operasional">
+      <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Tab Bar -->
+        <div class="border-b border-slate-200 bg-slate-50 px-4 sm:px-6 pt-4">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Tab Operasional Admin">
             <button
               type="button"
               role="tab"
               aria-selected="true"
               data-tab="kunjungan"
-              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-brand-700 bg-white text-brand-800 transition-all"
+              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-[#2E6F40] bg-white text-[#1E4F2C] transition-colors"
             >
               1. Tiket Kunjungan
             </button>
@@ -213,7 +188,7 @@
               role="tab"
               aria-selected="false"
               data-tab="parkir"
-              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-all"
+              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors"
             >
               2. Parkir Kendaraan
             </button>
@@ -222,230 +197,97 @@
               role="tab"
               aria-selected="false"
               data-tab="camping"
-              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-all"
+              class="form-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors"
             >
-              3. Sewa Rumah Camping
+              3. Sewa Rumah Camping (<span id="badge-tab-camping">0</span>)
             </button>
           </div>
         </div>
 
         <div class="p-5 sm:p-7">
-          <!-- ==================== FORM 1: TIKET KUNJUNGAN ==================== -->
+          <!-- ==================== TAB 1: TIKET KUNJUNGAN ==================== -->
           <div id="panel-kunjungan" class="form-panel animate-fade-in">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-6">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-5">
               <div>
-                <h3 class="text-lg font-extrabold text-slate-900">Form Pencatatan Tiket Kunjungan</h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Skema <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded">transaksi_kunjungan</code> &bull; Endpoint <code class="font-mono-code text-brand-700">POST /api/v1/transaksi/kunjungan</code>
-                </p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Pencatatan Tiket Kunjungan</h3>
+                <p class="text-xs text-slate-500">Simpan ke tabel <code class="font-mono-code">transaksi_kunjungan</code> via <code class="font-mono-code text-[#2E6F40]">POST api/kunjungan.php</code></p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-mono-code font-semibold">
-                TRF-01 &bull; Rp 10.000/orang
-              </span>
+              <span id="badge-kjn-tarif" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#1F542E] border border-emerald-200 text-[11px] font-mono-code font-bold">TRF-01 &bull; Rp 10.000/org</span>
             </div>
 
-            <div id="error-kunjungan" class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
+            <div id="error-kunjungan" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
 
-            <form id="form-kunjungan" class="space-y-5" novalidate>
+            <form id="form-kunjungan" class="space-y-4" novalidate>
+              <input type="hidden" name="id_tarif" value="TRF-01" />
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="kjn-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Transaksi Kunjungan</label>
-                  <input
-                    type="text"
-                    id="kjn-id"
-                    name="id_kunjungan"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
-                  />
+                  <label for="kjn-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kunjungan *</label>
+                  <input type="date" id="kjn-tanggal" name="tanggal_kunjungan" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
                 </div>
                 <div>
-                  <label for="kjn-tarif-id" class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Tarif</label>
-                  <input
-                    type="text"
-                    id="kjn-tarif-id"
-                    name="id_tarif"
-                    value="TRF-01"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="kjn-tanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Tanggal Kunjungan <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="kjn-tanggal"
-                    name="tanggal_kunjungan"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  />
-                  <p class="text-[11px] text-slate-400 mt-1">Format YYYY-MM-DD; tidak boleh tanggal masa depan.</p>
-                </div>
-
-                <div>
-                  <div class="flex items-center justify-between mb-1.5">
-                    <label for="kjn-waktu" class="block text-xs font-semibold text-slate-700">
-                      Jam Masuk <span class="text-rose-500">*</span>
-                    </label>
-                    <button type="button" id="btn-set-now" class="text-[11px] font-semibold text-brand-700 hover:underline">
-                      Gunakan Jam Sekarang
-                    </button>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="kjn-waktu" class="block text-xs font-semibold text-slate-700">Jam Masuk (HH:MM:SS) *</label>
+                    <button type="button" id="btn-set-now" class="text-[11px] font-semibold text-[#2E6F40] hover:underline">Jam Sekarang</button>
                   </div>
-                  <input
-                    type="time"
-                    id="kjn-waktu"
-                    name="waktu_masuk"
-                    step="1"
-                    required
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  />
-                  <p class="text-[11px] text-slate-400 mt-1">Format 24-jam HH:MM:SS (00:00:00–23:59:59).</p>
+                  <input type="time" id="kjn-waktu" name="waktu_masuk" step="1" required class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
                 </div>
               </div>
 
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="kjn-tipe-hari" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Kategori Hari <span class="text-rose-500">*</span>
-                  </label>
-                  <select
-                    id="kjn-tipe-hari"
-                    name="tipe_hari"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  >
+                  <label for="kjn-tipe-hari" class="block text-xs font-semibold text-slate-700 mb-1">Kategori Hari *</label>
+                  <select id="kjn-tipe-hari" name="tipe_hari" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                     <option value="weekday">Hari Kerja (weekday)</option>
-                    <option value="weekend_libur">Akhir Pekan / Hari Libur (weekend_libur)</option>
+                    <option value="weekend_libur">Akhir Pekan / Libur (weekend_libur)</option>
                   </select>
-                  <p class="text-[11px] text-slate-400 mt-1">Terdeteksi otomatis dari tanggal; ubah ke <code class="font-mono-code">weekend_libur</code> jika libur nasional.</p>
                 </div>
-
                 <div>
-                  <label for="kjn-jumlah-orang" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Jumlah Pengunjung (Orang) <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    id="kjn-jumlah-orang"
-                    name="jumlah_orang"
-                    min="1"
-                    step="1"
-                    value="1"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"
-                  />
-                  <p class="text-[11px] text-slate-400 mt-1">Bilangan bulat positif (minimal 1 orang).</p>
+                  <label for="kjn-jumlah-orang" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pengunjung (Orang) *</label>
+                  <input type="number" id="kjn-jumlah-orang" name="jumlah_orang" min="1" step="1" value="1" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white" />
                 </div>
               </div>
 
-              <!-- Kalkulasi Otomatis -->
-              <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-4 grid sm:grid-cols-2 gap-4 items-center">
+              <div class="rounded-2xl bg-[#EAF7EE] border border-[#BFE6CB] p-4 grid sm:grid-cols-2 gap-4 items-center">
                 <div>
-                  <label for="kjn-tarif-satuan" class="block text-xs font-semibold text-emerald-900 mb-1">Tarif per Orang (IDR)</label>
-                  <input
-                    type="number"
-                    id="kjn-tarif-satuan"
-                    name="tarif_satuan_idr"
-                    value="10000"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm font-semibold"
-                  />
+                  <label for="kjn-tarif-satuan" class="block text-xs font-semibold text-[#1F542E] mb-1">Tarif per Orang (IDR)</label>
+                  <input type="number" id="kjn-tarif-satuan" name="tarif_satuan_idr" value="10000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm font-semibold" />
                 </div>
                 <div>
-                  <label for="kjn-total" class="block text-xs font-semibold text-emerald-900 mb-1">Total Biaya Tiket (IDR)</label>
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="number"
-                      id="kjn-total"
-                      name="total_tiket_idr"
-                      value="10000"
-                      readonly
-                      class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm font-extrabold text-brand-900"
-                    />
-                  </div>
-                  <p class="text-xs font-bold text-brand-700 mt-1" id="kjn-total-formatted">Rp 10.000</p>
+                  <label for="kjn-total" class="block text-xs font-semibold text-[#1F542E] mb-1">Total Biaya Tiket (IDR)</label>
+                  <input type="number" id="kjn-total" name="total_tiket_idr" value="10000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm font-extrabold text-[#163C21]" />
+                  <p class="text-xs font-extrabold text-[#2E6F40] mt-1" id="kjn-total-formatted">Rp 10.000</p>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                  Reset Form
-                </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                  Simpan Transaksi Kunjungan
-                </button>
+              <div class="flex justify-end gap-3 pt-1">
+                <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                <button type="submit" class="btn-forest px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm">Simpan Tiket Kunjungan</button>
               </div>
             </form>
           </div>
 
-          <!-- ==================== FORM 2: PARKIR KENDARAAN ==================== -->
+          <!-- ==================== TAB 2: PARKIR KENDARAAN ==================== -->
           <div id="panel-parkir" class="form-panel hidden animate-fade-in">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-6">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-5">
               <div>
-                <h3 class="text-lg font-extrabold text-slate-900">Form Pencatatan Parkir Kendaraan</h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Skema <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded">transaksi_parkir</code> &bull; Endpoint <code class="font-mono-code text-brand-700">POST /api/v1/transaksi/parkir</code>
-                </p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Pencatatan Parkir Kendaraan</h3>
+                <p class="text-xs text-slate-500">Simpan ke tabel <code class="font-mono-code">transaksi_parkir</code> via <code class="font-mono-code text-[#2E6F40]">POST api/parkir.php</code></p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-mono-code font-semibold">
-                TRF-02 &bull; Rp 5.000/unit
-              </span>
+              <span id="badge-prk-tarif" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-mono-code font-bold">TRF-02 &bull; Rp 5.000/unit</span>
             </div>
 
-            <div id="error-parkir" class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
+            <div id="error-parkir" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
 
-            <form id="form-parkir" class="space-y-5" novalidate>
+            <form id="form-parkir" class="space-y-4" novalidate>
+              <input type="hidden" name="id_tarif" value="TRF-02" />
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="prk-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Transaksi Parkir</label>
-                  <input
-                    type="text"
-                    id="prk-id"
-                    name="id_parkir"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
-                  />
+                  <label for="prk-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Parkir *</label>
+                  <input type="date" id="prk-tanggal" name="tanggal_parkir" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
                 </div>
                 <div>
-                  <label for="prk-tarif-id" class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Tarif Parkir</label>
-                  <input
-                    type="text"
-                    id="prk-tarif-id"
-                    name="id_tarif"
-                    value="TRF-02"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="prk-tanggal" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Tanggal Parkir <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="prk-tanggal"
-                    name="tanggal_parkir"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label for="prk-id-kunjungan" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    ID Kunjungan Terkait <span class="text-slate-400 font-normal">(Opsional)</span>
-                  </label>
-                  <select
-                    id="prk-id-kunjungan"
-                    name="id_kunjungan"
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  >
+                  <label for="prk-id-kunjungan" class="block text-xs font-semibold text-slate-700 mb-1">ID Kunjungan Terkait (Opsional)</label>
+                  <select id="prk-id-kunjungan" name="id_kunjungan" class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                     <option value="">-- Tidak terhubung (null) --</option>
                   </select>
                 </div>
@@ -453,285 +295,193 @@
 
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <span class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Jenis Kendaraan <span class="text-rose-500">*</span>
-                  </span>
+                  <span class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kendaraan *</span>
                   <div class="grid grid-cols-2 gap-3">
                     <label class="radio-card cursor-pointer">
                       <input type="radio" name="jenis_kendaraan" value="motor" checked class="sr-only" />
-                      <div class="radio-card-box rounded-xl border border-slate-300 px-3.5 py-2.5 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 transition-all">
-                        <span>Motor</span>
-                        <span class="text-[10px] font-mono-code text-slate-400">(motor)</span>
-                      </div>
+                      <div class="radio-card-box rounded-xl border border-slate-300 px-3 py-2.5 text-center text-xs sm:text-sm font-bold text-slate-700">Motor (motor)</div>
                     </label>
                     <label class="radio-card cursor-pointer">
                       <input type="radio" name="jenis_kendaraan" value="mobil" class="sr-only" />
-                      <div class="radio-card-box rounded-xl border border-slate-300 px-3.5 py-2.5 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 transition-all">
-                        <span>Mobil</span>
-                        <span class="text-[10px] font-mono-code text-slate-400">(mobil)</span>
-                      </div>
+                      <div class="radio-card-box rounded-xl border border-slate-300 px-3 py-2.5 text-center text-xs sm:text-sm font-bold text-slate-700">Mobil (mobil)</div>
                     </label>
+                  </div>
+                </div>
+                <div>
+                  <label for="prk-jumlah-unit" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Kendaraan (Unit) *</label>
+                  <input type="number" id="prk-jumlah-unit" name="jumlah_unit_kendaraan" min="1" step="1" value="1" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white" />
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 grid sm:grid-cols-2 gap-4 items-center">
+                <div>
+                  <label for="prk-tarif-satuan" class="block text-xs font-semibold text-sky-900 mb-1">Tarif per Unit (IDR)</label>
+                  <input type="number" id="prk-tarif-satuan" name="tarif_satuan_idr" value="5000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-sky-200 text-sm font-semibold" />
+                </div>
+                <div>
+                  <label for="prk-total" class="block text-xs font-semibold text-sky-900 mb-1">Total Biaya Parkir (IDR)</label>
+                  <input type="number" id="prk-total" name="total_parkir_idr" value="5000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-sky-300 text-sm font-extrabold text-sky-950" />
+                  <p class="text-xs font-extrabold text-sky-700 mt-1" id="prk-total-formatted">Rp 5.000</p>
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-3 pt-1">
+                <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                <button type="submit" class="btn-forest px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm">Simpan Transaksi Parkir</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ==================== TAB 3: SEWA RUMAH CAMPING (DAFTAR PESANAN + FOTO KTP + FORM LOKET) ==================== -->
+          <div id="panel-camping" class="form-panel hidden animate-fade-in space-y-6">
+            <!-- Daftar Pesanan Camping Masuk + Preview KTP -->
+            <div class="rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="bg-[#0F2316] text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">Data Live transaksi_sewa_camping</p>
+                  <h3 class="text-sm sm:text-base font-extrabold">Daftar Pesanan Camping &amp; Verifikasi KTP/KTM</h3>
+                </div>
+                <select id="filter-camping-status" class="px-3 py-1.5 rounded-lg bg-[#193524] border border-white/15 text-white text-xs font-semibold">
+                  <option value="all">Semua Status</option>
+                  <option value="booked">booked</option>
+                  <option value="checkin">checkin</option>
+                  <option value="selesai">selesai</option>
+                  <option value="batal">batal</option>
+                </select>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                    <tr>
+                      <th class="px-3.5 py-2.5">Pemesan &amp; WhatsApp</th>
+                      <th class="px-3.5 py-2.5">Unit &amp; Jadwal</th>
+                      <th class="px-3.5 py-2.5 text-right">Total Sewa</th>
+                      <th class="px-3.5 py-2.5 text-center">Foto KTP</th>
+                      <th class="px-3.5 py-2.5">Status Sewa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="camping-incoming-tbody" class="divide-y divide-slate-100 text-xs text-slate-700">
+                    <tr>
+                      <td colspan="5" class="px-4 py-6 text-center text-slate-400">Memuat data pesanan camping...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Form Catat Sewa Camping Walk-in -->
+            <div class="pt-2 border-t border-slate-200">
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Catat Sewa Rumah Camping Baru (Loket / Walk-in)</h3>
+                  <p class="text-xs text-slate-500">Simpan ke tabel <code class="font-mono-code">transaksi_sewa_camping</code> via <code class="font-mono-code text-[#2E6F40]">POST api/sewa-camping.php</code></p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">Anti-Double Booking MySQL</span>
+              </div>
+
+              <div id="error-camping" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
+
+              <form id="form-camping-admin" class="space-y-4" novalidate enctype="multipart/form-data">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="cmp-unit" class="block text-xs font-semibold text-slate-700 mb-1">Unit Rumah Camping *</label>
+                    <select id="cmp-unit" name="id_unit" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"></select>
+                  </div>
+                  <div>
+                    <label for="cmp-status" class="block text-xs font-semibold text-slate-700 mb-1">Status Sewa *</label>
+                    <select id="cmp-status" name="status_sewa" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                      <option value="booked">booked</option>
+                      <option value="checkin" selected>checkin</option>
+                      <option value="selesai">selesai</option>
+                      <option value="batal">batal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="cmp-checkin" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Check-in *</label>
+                    <input type="date" id="cmp-checkin" name="tanggal_checkin" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label for="cmp-checkout" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Check-out *</label>
+                    <input type="date" id="cmp-checkout" name="tanggal_checkout" required class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-4">
+                  <div>
+                    <label for="cmp-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pemesan</label>
+                    <input type="text" id="cmp-nama" name="nama_pemesan" placeholder="Opsional (walk-in)" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label for="cmp-wa" class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+                    <input type="tel" id="cmp-wa" name="no_whatsapp" placeholder="08..." class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                  </div>
+                  <div>
+                    <label for="cmp-orang" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Orang</label>
+                    <input type="number" id="cmp-orang" name="jumlah_orang" min="1" value="2" class="dw-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
                   </div>
                 </div>
 
                 <div>
-                  <label for="prk-jumlah-unit" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Jumlah Kendaraan (Unit) <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    id="prk-jumlah-unit"
-                    name="jumlah_unit_kendaraan"
-                    min="1"
-                    step="1"
-                    value="1"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold"
-                  />
-                  <p class="text-[11px] text-slate-400 mt-1">Bilangan bulat positif (minimal 1 unit).</p>
+                  <label for="cmp-ktp" class="block text-xs font-semibold text-slate-700 mb-1">Foto KTP/KTM (Opsional untuk Walk-in)</label>
+                  <input type="file" id="cmp-ktp" name="foto_ktp" accept="image/jpeg,image/png,image/webp" class="dw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50" />
                 </div>
-              </div>
 
-              <!-- Kalkulasi Otomatis -->
-              <div class="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-4 grid sm:grid-cols-2 gap-4 items-center">
-                <div>
-                  <label for="prk-tarif-satuan" class="block text-xs font-semibold text-sky-900 mb-1">Tarif per Kendaraan (IDR)</label>
-                  <input
-                    type="number"
-                    id="prk-tarif-satuan"
-                    name="tarif_satuan_idr"
-                    value="5000"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-sky-200 text-sm font-semibold"
-                  />
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 grid sm:grid-cols-3 gap-3 items-center">
+                  <div>
+                    <label for="cmp-malam" class="block text-xs font-semibold text-amber-950 mb-1">Durasi (Malam)</label>
+                    <input type="number" id="cmp-malam" name="jumlah_malam" value="1" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-200 text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label for="cmp-tarif-malam" class="block text-xs font-semibold text-amber-950 mb-1">Tarif / Malam</label>
+                    <input type="number" id="cmp-tarif-malam" name="tarif_malam_idr" value="30000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-200 text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label for="cmp-total" class="block text-xs font-semibold text-amber-950 mb-1">Total Sewa (IDR)</label>
+                    <input type="number" id="cmp-total" name="total_sewa_idr" value="30000" readonly class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-extrabold text-amber-950" />
+                    <p class="text-xs font-extrabold text-amber-800 mt-1" id="cmp-total-formatted">Rp 30.000</p>
+                  </div>
                 </div>
-                <div>
-                  <label for="prk-total" class="block text-xs font-semibold text-sky-900 mb-1">Total Biaya Parkir (IDR)</label>
-                  <input
-                    type="number"
-                    id="prk-total"
-                    name="total_parkir_idr"
-                    value="5000"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-sky-300 text-sm font-extrabold text-sky-950"
-                  />
-                  <p class="text-xs font-bold text-sky-700 mt-1" id="prk-total-formatted">Rp 5.000</p>
+
+                <div class="flex justify-end gap-3 pt-1">
+                  <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                  <button type="submit" class="btn-forest px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm">Simpan Reservasi Camping</button>
                 </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                  Reset Form
-                </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                  Simpan Transaksi Parkir
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- ==================== FORM 3: SEWA RUMAH CAMPING ==================== -->
-          <div id="panel-camping" class="form-panel hidden animate-fade-in">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-6">
-              <div>
-                <h3 class="text-lg font-extrabold text-slate-900">Form Reservasi / Sewa Rumah Camping</h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Skema <code class="font-mono-code bg-slate-100 px-1.5 py-0.5 rounded">transaksi_sewa_camping</code> &bull; Endpoint <code class="font-mono-code text-brand-700">POST /api/v1/transaksi/sewa-camping</code>
-                </p>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
-                Proteksi Double Booking Aktif
-              </span>
+              </form>
             </div>
-
-            <div id="error-camping" class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700"></div>
-            <div id="conflict-banner-camping" class="hidden mb-5 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-900"></div>
-
-            <form id="form-camping" class="space-y-5" novalidate>
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="cmp-id" class="block text-xs font-semibold text-slate-700 mb-1.5">ID Reservasi Camping</label>
-                  <input
-                    type="text"
-                    id="cmp-id"
-                    name="id_sewa_camping"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label for="cmp-status" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Status Reservasi <span class="text-rose-500">*</span>
-                  </label>
-                  <select
-                    id="cmp-status"
-                    name="status_sewa"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  >
-                    <option value="booked">Booked / Dipesan (booked)</option>
-                    <option value="checkin">Check-in / Sedang Menginap (checkin)</option>
-                    <option value="selesai">Selesai / Check-out (selesai)</option>
-                    <option value="batal">Batal (batal)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="cmp-checkin" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Tanggal Check-in <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="cmp-checkin"
-                    name="tanggal_checkin"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  />
-                </div>
-                <div>
-                  <label for="cmp-checkout" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Tanggal Check-out <span class="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="cmp-checkout"
-                    name="tanggal_checkout"
-                    required
-                    class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  />
-                  <p class="text-[11px] text-slate-400 mt-1">Harus lebih besar dari tanggal check-in (minimal 1 malam).</p>
-                </div>
-              </div>
-
-              <div>
-                <label for="cmp-unit" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Pilih Unit Rumah Camping <span class="text-rose-500">*</span>
-                </label>
-                <select
-                  id="cmp-unit"
-                  name="id_unit"
-                  required
-                  class="dw-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium"
-                >
-                  <!-- Populated dynamically from master_unit_camping -->
-                </select>
-                <p class="text-[11px] text-slate-400 mt-1">Unit yang sudah terisi (<code class="font-mono-code">booked</code> / <code class="font-mono-code">checkin</code> / <code class="font-mono-code">selesai</code>) pada rentang tanggal ini otomatis ditandai.</p>
-              </div>
-
-              <!-- Kalkulasi Otomatis Camping -->
-              <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-4 grid sm:grid-cols-4 gap-3.5 items-start">
-                <div>
-                  <label for="cmp-tarif-id" class="block text-xs font-semibold text-amber-950 mb-1">ID Tarif</label>
-                  <input
-                    type="text"
-                    id="cmp-tarif-id"
-                    name="id_tarif"
-                    value="TRF-03"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-200 text-xs font-bold"
-                  />
-                </div>
-                <div>
-                  <label for="cmp-malam" class="block text-xs font-semibold text-amber-950 mb-1">Durasi (Malam)</label>
-                  <input
-                    type="number"
-                    id="cmp-malam"
-                    name="jumlah_malam"
-                    value="1"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-200 text-sm font-bold"
-                  />
-                </div>
-                <div>
-                  <label for="cmp-tarif-malam" class="block text-xs font-semibold text-amber-950 mb-1">Tarif / Malam</label>
-                  <input
-                    type="number"
-                    id="cmp-tarif-malam"
-                    name="tarif_malam_idr"
-                    value="30000"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-200 text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label for="cmp-total" class="block text-xs font-semibold text-amber-950 mb-1">Total Sewa (IDR)</label>
-                  <input
-                    type="number"
-                    id="cmp-total"
-                    name="total_sewa_idr"
-                    value="30000"
-                    readonly
-                    class="dw-input font-mono-code w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-extrabold text-amber-950"
-                  />
-                  <p class="text-xs font-bold text-amber-800 mt-1" id="cmp-total-formatted">Rp 30.000</p>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-                  Reset Form
-                </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
-                  Simpan Reservasi Camping
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       </div>
 
-      <!-- Right: Live JSON API Payload Preview & Quick Unit Status -->
-      <aside class="lg:col-span-4 space-y-5">
-        <!-- JSON Contract Inspector -->
-        <div class="bg-slate-900 text-slate-100 rounded-3xl p-5 shadow-sm border border-slate-800">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Kontrak API Siap Integrasi</span>
-              <h3 class="text-sm font-bold text-white mt-0.5">Pratinjau JSON Request</h3>
-            </div>
-            <span id="json-endpoint-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-code text-[10px]">
-              POST /transaksi/kunjungan
-            </span>
-          </div>
-          <pre id="json-payload-preview" class="font-mono-code text-[11px] leading-relaxed bg-slate-950/80 border border-white/10 rounded-2xl p-3.5 overflow-x-auto text-emerald-200"></pre>
-          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
-            Seluruh atribut <code class="font-mono-code text-slate-200">name</code> &amp; nilai enum menggunakan huruf kecil persis sesuai dokumen serah terima DE/BI.
-          </p>
+      <!-- Right Sidebar: Status 7 Unit Hari Ini -->
+      <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm font-extrabold text-slate-900">Status 7 Unit Camping (Hari Ini)</h3>
+          <span class="text-xs font-bold text-[#2E6F40]" id="mini-unit-avail-count">-</span>
         </div>
-
-        <!-- Ringkasan Ketersediaan 7 Unit Hari Ini -->
-        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3.5">
-            <h3 class="text-sm font-extrabold text-slate-900">Status 7 Unit Camping (Hari Ini)</h3>
-            <span class="text-[11px] font-semibold text-brand-700" id="mini-unit-avail-count">7/7 Tersedia</span>
-          </div>
-          <div id="mini-unit-list" class="space-y-2">
-            <!-- Rendered by assets/js/dashboard.js -->
-          </div>
-        </div>
+        <div id="mini-unit-list" class="space-y-2"></div>
       </aside>
     </section>
 
-    <!-- Section 3: Riwayat Transaksi Harian Baru (Terpisah dari Baseline 21.369) -->
-    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <!-- Section 3: Riwayat Seluruh Transaksi Baru (Kunjungan, Parkir, & Sewa Camping) -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Riwayat Transaksi Harian Baru</h3>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Menampilkan transaksi baru yang dicatat melalui sistem (tidak mencampurkan baseline historis 21.369 pengunjung).
-          </p>
+          <h3 class="text-base font-extrabold text-slate-900">Riwayat Transaksi Baru (Live Database)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh data aktif dari <code class="font-mono-code">transaksi_kunjungan</code>, <code class="font-mono-code">transaksi_parkir</code>, dan <code class="font-mono-code">transaksi_sewa_camping</code>.</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto" role="tablist">
-          <button type="button" data-history-tab="kunjungan" class="history-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-brand-900 shadow-sm">
+          <button type="button" data-history-tab="kunjungan" class="history-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#1E4F2C] shadow-sm">
             Kunjungan (<span id="count-tab-kunjungan">0</span>)
           </button>
           <button type="button" data-history-tab="parkir" class="history-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
             Parkir (<span id="count-tab-parkir">0</span>)
           </button>
           <button type="button" data-history-tab="camping" class="history-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
-            Camping (<span id="count-tab-camping">0</span>)
+            Sewa Camping (<span id="count-tab-camping">0</span>)
           </button>
         </div>
       </div>
@@ -743,9 +493,78 @@
         </table>
       </div>
     </section>
+
+    <!-- Section 4: Kelola Master Tarif Layanan & Unit Camping -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-[#0F2316] text-white px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">Manajemen Master Data</span>
+          <h2 class="text-base sm:text-lg font-extrabold">Kelola Tarif Layanan &amp; Unit Camping</h2>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-[#183322] border border-white/10 self-start sm:self-auto">
+          <button type="button" data-master-tab="tarif" class="master-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#2E6F40] text-white shadow-sm">
+            Tarif Layanan
+          </button>
+          <button type="button" data-master-tab="unit" class="master-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-200/80 hover:text-white">
+            Unit Camping
+          </button>
+        </div>
+      </div>
+
+      <div id="master-panel-tarif" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+            <tr>
+              <th class="px-5 py-3">ID &amp; Kode</th>
+              <th class="px-5 py-3">Nama Layanan</th>
+              <th class="px-5 py-3">Kategori / Satuan</th>
+              <th class="px-5 py-3">Tarif (IDR)</th>
+              <th class="px-5 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="master-tarif-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700"></tbody>
+        </table>
+      </div>
+
+      <div id="master-panel-unit" class="hidden overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+            <tr>
+              <th class="px-5 py-3">ID &amp; Kode Unit</th>
+              <th class="px-5 py-3">Nama Unit</th>
+              <th class="px-5 py-3">Tipe &amp; Tarif</th>
+              <th class="px-5 py-3">Kapasitas (Org)</th>
+              <th class="px-5 py-3">Status Unit</th>
+              <th class="px-5 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="master-unit-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
-  <script src="assets/js/master-data.js"></script>
+  <!-- Modal Lightbox Preview Foto KTP / KTM -->
+  <div id="ktp-lightbox-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-[#13291B] border border-white/15 shadow-2xl overflow-hidden animate-fade-in text-white">
+      <div class="px-5 py-3.5 bg-[#2E6F40] flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Verifikasi Identitas Pengunjung</p>
+          <h3 class="text-sm font-extrabold" id="ktp-lightbox-title">Foto KTP / KTM</h3>
+        </div>
+        <button type="button" id="close-ktp-lightbox" class="w-8 h-8 rounded-lg bg-black/20 hover:bg-black/40 flex items-center justify-center text-white text-lg font-bold" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="p-5 bg-black/40 flex items-center justify-center min-h-[260px]">
+        <img id="ktp-lightbox-img" src="" alt="Preview KTP/KTM Pengunjung" class="max-h-[65vh] rounded-xl object-contain shadow-lg" />
+      </div>
+      <div class="px-5 py-3 bg-[#0F2316] flex items-center justify-between text-xs text-[#9DB5A6]">
+        <span id="ktp-lightbox-meta">-</span>
+        <a id="ktp-lightbox-open" href="#" target="_blank" rel="noopener" class="text-emerald-300 font-bold hover:underline">Buka Gambar Penuh &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
   <script src="assets/js/dashboard.js"></script>
 </body>
 </html>

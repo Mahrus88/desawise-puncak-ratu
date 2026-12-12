@@ -1,726 +1,615 @@
 /**
- * DesaWise — Logika Dashboard & Pencatatan Operasional Admin (dashboard.html)
- * Mengikuti kontrak field, enum huruf kecil, kalkulasi otomatis, validasi, dan pencegahan double booking
- * dari dokumen frontend_handover_package_de_bi.md.
+ * DesaWise / Puncak Ratu — Dashboard Operasional Admin (dashboard.html)
+ * Terhubung penuh ke MySQL lokal db_desawise via api/dashboard-data.php, api/sewa-camping.php,
+ * api/kunjungan.php, api/parkir.php, dan api/master.php.
  */
 
 (function () {
   'use strict';
 
-  const DW = window.DesaWise;
-  if (!DW) return;
+  const App = window.DesaWiseApp;
+  if (!App) return;
 
-  let activeFormTab = 'kunjungan';
+  let dashboardData = null;
+  let kunjunganList = [];
+  let parkirList = [];
+  let campingList = [];
   let activeHistoryTab = 'kunjungan';
-  let toastTimeout = null;
-
-  /* ---------- State Helpers ---------- */
-
-  function getKunjunganList() {
-    return DW.loadRecords(DW.STORAGE_KEYS.KUNJUNGAN);
-  }
-  function getParkirList() {
-    return DW.loadRecords(DW.STORAGE_KEYS.PARKIR);
-  }
-  function getCampingList() {
-    return DW.loadRecords(DW.STORAGE_KEYS.SEWA_CAMPING);
-  }
-
-  /* ---------- UI Notification & Validation Helpers ---------- */
+  let toastTimer = null;
 
   function showToast(message, variant = 'success') {
     const el = document.getElementById('dashboard-toast');
     if (!el) return;
-    clearTimeout(toastTimeout);
+    clearTimeout(toastTimer);
     el.textContent = message;
     el.className =
       'fixed bottom-5 right-5 z-50 max-w-md rounded-2xl px-4 py-3.5 shadow-2xl border text-xs sm:text-sm font-semibold animate-fade-in';
     if (variant === 'error') {
       el.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
-    } else if (variant === 'warning') {
-      el.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-600');
     } else {
-      el.classList.add('bg-brand-950', 'text-emerald-100', 'border-emerald-700');
+      el.classList.add('bg-[#0F2316]', 'text-emerald-200', 'border-emerald-700');
     }
-    toastTimeout = setTimeout(() => {
-      el.classList.add('hidden');
-    }, 3800);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
   }
 
-  function showFormErrors(containerId, errors) {
+  function showFormErrors(containerId, message, errors = []) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    if (!errors || errors.length === 0) {
+    if (!message && errors.length === 0) {
       el.classList.add('hidden');
       el.innerHTML = '';
       return;
     }
-    el.innerHTML = `
-      <p class="font-bold mb-1">Validasi Input Gagal:</p>
-      <ul class="list-disc pl-4 space-y-0.5">
-        ${errors.map((e) => `<li><code class="font-mono-code font-semibold">${e.field}</code>: ${e.detail}</li>`).join('')}
-      </ul>
-    `;
+    const listHtml = errors.length
+      ? `<ul class="list-disc pl-4 mt-1 space-y-0.5">${errors
+          .map((e) => `<li><code class="font-mono-code font-semibold">${App.escapeHtml(e.field)}</code>: ${App.escapeHtml(e.detail)}</li>`)
+          .join('')}</ul>`
+      : '';
+    el.innerHTML = `<p class="font-bold">${App.escapeHtml(message || 'Validasi gagal:')}</p>${listHtml}`;
     el.classList.remove('hidden');
   }
 
-  /* ---------- Session Header ---------- */
-
-  function initSessionHeader() {
-    let username = 'admin';
-    try {
-      const session = JSON.parse(localStorage.getItem(DW.STORAGE_KEYS.AUTH_SESSION) || 'null');
-      if (session && session.username) username = session.username;
-    } catch {
-      // Fallback to default admin label
-    }
-
-    const nameEl = document.getElementById('admin-username');
-    const avatarEl = document.getElementById('admin-avatar');
-    const todayEl = document.getElementById('today-label');
-
-    if (nameEl) nameEl.textContent = username;
-    if (avatarEl) avatarEl.textContent = username.slice(0, 2).toUpperCase();
-    if (todayEl) todayEl.textContent = `Tanggal Sistem: ${DW.getTodayLocalISO()}`;
-
-    const logoutBtn = document.getElementById('btn-logout');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => {
-        localStorage.removeItem(DW.STORAGE_KEYS.AUTH_SESSION);
-        window.location.href = 'login.html';
-      });
-    }
-
-    const resetDemoBtn = document.getElementById('btn-reset-demo');
-    if (resetDemoBtn) {
-      resetDemoBtn.addEventListener('click', () => {
-        if (!window.confirm('Hapus seluruh data transaksi simulasi harian baru? (Baseline historis 21.369 tidak terpengaruh)')) {
-          return;
-        }
-        DW.saveRecords(DW.STORAGE_KEYS.KUNJUNGAN, []);
-        DW.saveRecords(DW.STORAGE_KEYS.PARKIR, []);
-        DW.saveRecords(DW.STORAGE_KEYS.SEWA_CAMPING, []);
-        refreshAllUI();
-        showToast('Data simulasi harian baru telah direset.', 'warning');
-      });
-    }
+  function openKtpLightbox(src, title, meta) {
+    const modal = document.getElementById('ktp-lightbox-modal');
+    if (!modal) return;
+    document.getElementById('ktp-lightbox-img').src = src;
+    document.getElementById('ktp-lightbox-title').textContent = `KTP / KTM — ${title}`;
+    document.getElementById('ktp-lightbox-meta').textContent = meta;
+    document.getElementById('ktp-lightbox-open').href = src;
+    modal.classList.remove('hidden');
   }
 
-  /* ---------- Summary Cards (Baseline Terpisah dari Transaksi Baru) ---------- */
+  /* ---------- Load Live Data from MySQL via api/dashboard-data.php ---------- */
 
-  function renderSummaryCards() {
-    const kunjungan = getKunjunganList();
-    const parkir = getParkirList();
-    const camping = getCampingList();
+  async function loadAllDashboardData() {
+    const res = await App.apiRequest('api/dashboard-data.php');
+    dashboardData = res.data;
+    kunjunganList = dashboardData.kunjungan || [];
+    parkirList = dashboardData.parkir || [];
+    campingList = dashboardData.sewa_camping || [];
 
-    // Baseline Historis (selalu tetap 21.369, terpisah dari transaksi baru)
-    const baselineEl = document.getElementById('stat-baseline-pengunjung');
-    if (baselineEl) baselineEl.textContent = DW.formatNumber(DW.BASELINE_HISTORIS.total_pengunjung);
-
-    // Transaksi Harian Baru
-    const totalPengunjungBaru = kunjungan.reduce((acc, r) => acc + (Number(r.jumlah_orang) || 0), 0);
-    const totalTiketIDR = kunjungan.reduce((acc, r) => acc + (Number(r.total_tiket_idr) || 0), 0);
-
-    const totalKendaraanBaru = parkir.reduce((acc, r) => acc + (Number(r.jumlah_unit_kendaraan) || 0), 0);
-    const totalMotor = parkir
-      .filter((r) => r.jenis_kendaraan === 'motor')
-      .reduce((acc, r) => acc + (Number(r.jumlah_unit_kendaraan) || 0), 0);
-    const totalMobil = parkir
-      .filter((r) => r.jenis_kendaraan === 'mobil')
-      .reduce((acc, r) => acc + (Number(r.jumlah_unit_kendaraan) || 0), 0);
-    const totalParkirIDR = parkir.reduce((acc, r) => acc + (Number(r.total_parkir_idr) || 0), 0);
-
-    const activeCamping = camping.filter((r) => r.status_sewa === 'booked' || r.status_sewa === 'checkin');
-    const billableCamping = camping.filter((r) => r.status_sewa !== 'batal');
-    const totalCampingIDR = billableCamping.reduce((acc, r) => acc + (Number(r.total_sewa_idr) || 0), 0);
-
-    const totalPendapatanBaru = totalTiketIDR + totalParkirIDR + totalCampingIDR;
-
-    document.getElementById('stat-new-pengunjung').textContent = DW.formatNumber(totalPengunjungBaru);
-    document.getElementById('stat-new-kunjungan-count').textContent = `${kunjungan.length} transaksi tiket`;
-
-    document.getElementById('stat-new-kendaraan').textContent = DW.formatNumber(totalKendaraanBaru);
-    document.getElementById('stat-new-kendaraan-detail').textContent = `${totalMotor} motor • ${totalMobil} mobil`;
-
-    document.getElementById('stat-new-camping').textContent = DW.formatNumber(camping.length);
-    document.getElementById('stat-new-camping-detail').textContent = `${activeCamping.length} aktif (booked/checkin)`;
-
-    document.getElementById('stat-new-pendapatan').textContent = DW.formatIDR(totalPendapatanBaru);
-
-    // Tab counters
-    document.getElementById('count-tab-kunjungan').textContent = kunjungan.length;
-    document.getElementById('count-tab-parkir').textContent = parkir.length;
-    document.getElementById('count-tab-camping').textContent = camping.length;
+    renderSummary();
+    renderIncomingCampingTable();
+    renderMiniUnits();
+    renderMasterManagementTables();
+    syncDynamicTarifInputs();
+    populateKunjunganDropdown();
+    populateAdminCampingUnits();
+    renderHistoryTable();
   }
 
-  /* ---------- Mini Unit Availability Panel ---------- */
+  function getTarifById(idTarif, fallback) {
+    const found = (dashboardData?.master_tarif_layanan || []).find((t) => t.id_tarif === idTarif);
+    return found ? Number(found.tarif_idr) : fallback;
+  }
 
-  function renderMiniUnitList() {
-    const container = document.getElementById('mini-unit-list');
-    const countEl = document.getElementById('mini-unit-avail-count');
+  function syncDynamicTarifInputs() {
+    const tTiket = getTarifById('TRF-01', 10000);
+    const tParkir = getTarifById('TRF-02', 5000);
+
+    const kjnSatuan = document.getElementById('kjn-tarif-satuan');
+    const badgeKjn = document.getElementById('badge-kjn-tarif');
+    if (kjnSatuan) kjnSatuan.value = tTiket;
+    if (badgeKjn) badgeKjn.textContent = `TRF-01 • ${App.formatIDR(tTiket)}/org`;
+    const kjnOrg = Math.max(0, parseInt(document.getElementById('kjn-jumlah-orang')?.value, 10) || 0);
+    if (document.getElementById('kjn-total')) document.getElementById('kjn-total').value = kjnOrg * tTiket;
+    if (document.getElementById('kjn-total-formatted')) document.getElementById('kjn-total-formatted').textContent = App.formatIDR(kjnOrg * tTiket);
+
+    const prkSatuan = document.getElementById('prk-tarif-satuan');
+    const badgePrk = document.getElementById('badge-prk-tarif');
+    if (prkSatuan) prkSatuan.value = tParkir;
+    if (badgePrk) badgePrk.textContent = `TRF-02 • ${App.formatIDR(tParkir)}/unit`;
+    const prkUnit = Math.max(0, parseInt(document.getElementById('prk-jumlah-unit')?.value, 10) || 0);
+    if (document.getElementById('prk-total')) document.getElementById('prk-total').value = prkUnit * tParkir;
+    if (document.getElementById('prk-total-formatted')) document.getElementById('prk-total-formatted').textContent = App.formatIDR(prkUnit * tParkir);
+  }
+
+  /* ---------- Render Summary Cards ---------- */
+
+  function renderSummary() {
+    const s = dashboardData?.summary || {};
+    const baseline = dashboardData?.rekap_baseline;
+
+    const todayLabel = document.getElementById('today-label');
+    if (todayLabel && dashboardData?.server_date) {
+      todayLabel.textContent = `Tanggal Server: ${App.formatDateIndo(dashboardData.server_date)}`;
+    }
+
+    if (baseline) {
+      document.getElementById('stat-baseline-pengunjung').textContent = App.formatNumber(baseline.jumlah_kunjungan);
+      document.getElementById('stat-baseline-meta').textContent = `Rekap Historis (${baseline.periode_mulai} s.d. ${baseline.periode_selesai})`;
+    }
+
+    document.getElementById('stat-new-pengunjung').textContent = App.formatNumber(s.total_pengunjung_tiket || 0);
+    document.getElementById('stat-new-kunjungan-count').textContent =
+      `${App.formatNumber(s.total_transaksi_kunjungan || 0)} tiket • ${App.formatNumber(s.total_akun_pengunjung || 0)} akun terdaftar`;
+
+    document.getElementById('stat-new-kendaraan').textContent = App.formatNumber(s.total_kendaraan || 0);
+    document.getElementById('stat-new-kendaraan-detail').textContent =
+      `${App.formatNumber(s.total_motor || 0)} motor • ${App.formatNumber(s.total_mobil || 0)} mobil`;
+
+    document.getElementById('stat-new-camping').textContent = App.formatNumber(s.total_reservasi_camping_aktif || 0);
+    document.getElementById('stat-new-camping-detail').textContent =
+      `${App.formatNumber(s.total_reservasi_camping_aktif || 0)} aktif dari ${App.formatNumber(s.total_reservasi_camping_semua || 0)} pesanan`;
+
+    document.getElementById('stat-new-pendapatan').textContent = App.formatIDR(s.total_pendapatan_idr || 0);
+
+    document.getElementById('count-tab-kunjungan').textContent = kunjunganList.length;
+    document.getElementById('count-tab-parkir').textContent = parkirList.length;
+    document.getElementById('count-tab-camping').textContent = campingList.length;
+    const tabBadge = document.getElementById('badge-tab-camping');
+    if (tabBadge) tabBadge.textContent = campingList.length;
+  }
+
+  /* ---------- Reusable Camping Row Builder + Handlers ---------- */
+
+  const STATUS_STYLE = {
+    booked: 'border-amber-300 bg-amber-50 text-amber-900',
+    checkin: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+    selesai: 'border-sky-300 bg-sky-50 text-sky-900',
+    batal: 'border-rose-300 bg-rose-50 text-rose-800',
+  };
+
+  function buildCampingRowsHtml(rows) {
+    if (rows.length === 0) {
+      return `<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-400">Belum ada pesanan camping pada filter ini.</td></tr>`;
+    }
+
+    return rows
+      .map((r) => {
+        const waDigits = String(r.no_whatsapp || '').replace(/[^0-9]/g, '');
+        const waLink = waDigits
+          ? `<a href="https://wa.me/${waDigits.replace(/^0/, '62')}" target="_blank" rel="noopener" class="text-[#2E6F40] font-mono-code text-[11px] hover:underline">${App.escapeHtml(r.no_whatsapp)}</a>`
+          : '<span class="text-slate-400 text-[11px]">Walk-in / -</span>';
+
+        const ktpCell = r.foto_ktp
+          ? `<button type="button" data-ktp-src="${App.escapeHtml(r.foto_ktp)}" data-ktp-title="${App.escapeHtml(r.nama_pemesan || r.id_sewa_camping)}" data-ktp-meta="${App.escapeHtml(r.id_sewa_camping)} • ${App.escapeHtml(r.nama_unit || r.id_unit)}" class="btn-ktp-preview inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-[#1F542E] transition-colors">
+               <img src="${App.escapeHtml(r.foto_ktp)}" alt="KTP" class="w-7 h-5 rounded object-cover border border-emerald-300" />
+               <span>Lihat KTP</span>
+             </button>`
+          : `<span class="text-[11px] text-slate-400">Tidak ada</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-3.5 py-3">
+              <p class="font-bold text-slate-800">${App.escapeHtml(r.nama_pemesan || 'Walk-in Loket')}</p>
+              <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                ${waLink}
+                ${r.jumlah_orang ? `<span class="text-[10px] text-slate-500">&bull; ${r.jumlah_orang} org</span>` : ''}
+              </div>
+              <p class="font-mono-code text-[10px] text-slate-400 mt-0.5">${App.escapeHtml(r.id_sewa_camping)}</p>
+            </td>
+            <td class="px-3.5 py-3">
+              <p class="font-semibold text-slate-800">${App.escapeHtml(r.nama_unit || r.id_unit)}</p>
+              <p class="font-mono-code text-[11px] text-slate-600 mt-0.5">${App.escapeHtml(r.tanggal_checkin)} &rarr; ${App.escapeHtml(r.tanggal_checkout)}</p>
+              <p class="text-[10px] text-slate-400">${r.jumlah_malam} malam</p>
+            </td>
+            <td class="px-3.5 py-3 text-right font-extrabold text-slate-900 whitespace-nowrap">
+              ${App.formatIDR(r.total_sewa_idr)}
+            </td>
+            <td class="px-3.5 py-3 text-center">
+              ${ktpCell}
+            </td>
+            <td class="px-3.5 py-3">
+              <select
+                data-status-id="${App.escapeHtml(r.id_sewa_camping)}"
+                class="camping-status-select font-mono-code text-xs font-bold px-2.5 py-1.5 rounded-xl border ${STATUS_STYLE[r.status_sewa] || 'border-slate-300'}"
+              >
+                ${['booked', 'checkin', 'selesai', 'batal']
+                  .map((st) => `<option value="${st}" ${r.status_sewa === st ? 'selected' : ''}>${st}</option>`)
+                  .join('')}
+              </select>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  function bindCampingTableInteractions(container) {
     if (!container) return;
 
-    const bookings = getCampingList();
-    let availCount = 0;
+    container.querySelectorAll('.btn-ktp-preview').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openKtpLightbox(btn.dataset.ktpSrc, btn.dataset.ktpTitle, btn.dataset.ktpMeta);
+      });
+    });
 
-    container.innerHTML = DW.MASTER_UNIT_CAMPING.map((unit) => {
-      const avail = DW.getUnitAvailabilityToday(unit.id_unit, bookings);
-      if (avail.available) availCount += 1;
+    container.querySelectorAll('.camping-status-select').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        const idSewa = sel.dataset.statusId;
+        const nextStatus = sel.value;
+        sel.disabled = true;
+        try {
+          await App.apiRequest('api/sewa-camping.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'update_status',
+              id_sewa_camping: idSewa,
+              status_sewa: nextStatus,
+            }),
+          });
+          showToast(`Status ${idSewa} diperbarui menjadi "${nextStatus}".`);
+          await loadAllDashboardData();
+        } catch (err) {
+          showToast(err.message || 'Gagal memperbarui status reservasi.', 'error');
+          await loadAllDashboardData();
+        }
+      });
+    });
+  }
 
-      const badge = avail.available
-        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">tersedia</span>`
-        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${avail.status}</span>`;
+  function renderIncomingCampingTable() {
+    const tbody = document.getElementById('camping-incoming-tbody');
+    const filterVal = document.getElementById('filter-camping-status')?.value || 'all';
+    if (!tbody) return;
 
-      return `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-800 truncate">${unit.nama_unit}</p>
-            <p class="text-[10px] font-mono-code text-slate-400">${unit.id_unit} &bull; ${unit.kapasitas_orang} org</p>
+    const filtered =
+      filterVal === 'all' ? campingList : campingList.filter((r) => r.status_sewa === filterVal);
+
+    tbody.innerHTML = buildCampingRowsHtml(filtered);
+    bindCampingTableInteractions(tbody);
+  }
+
+  /* ---------- Mini Unit Availability ---------- */
+
+  function renderMiniUnits() {
+    const container = document.getElementById('mini-unit-list');
+    const countEl = document.getElementById('mini-unit-avail-count');
+    const units = dashboardData?.master_unit_camping || [];
+    if (!container) return;
+
+    const availCount = units.filter((u) => u.is_available !== false).length;
+    if (countEl) countEl.textContent = `${availCount}/${units.length} Tersedia`;
+
+    container.innerHTML = units
+      .map((u) => {
+        const isAvail = u.is_available !== false;
+        const badge = isAvail
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#1F542E] border border-emerald-200">tersedia</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${App.escapeHtml(u.active_booking?.status_sewa || u.status_unit)}</span>`;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${App.escapeHtml(u.nama_unit)}</p>
+              <p class="text-[10px] font-mono-code text-slate-400">${App.escapeHtml(u.id_unit)} &bull; ${u.kapasitas_orang} org &bull; ${App.formatIDR(u.tarif_malam_idr)}</p>
+            </div>
+            ${badge}
           </div>
-          ${badge}
-        </div>
-      `;
-    }).join('');
+        `;
+      })
+      .join('');
+  }
 
-    if (countEl) countEl.textContent = `${availCount}/${DW.MASTER_UNIT_CAMPING.length} Tersedia`;
+  /* ---------- Master Tarif & Unit Management ---------- */
+
+  function renderMasterManagementTables() {
+    const tarifTbody = document.getElementById('master-tarif-tbody');
+    const unitTbody = document.getElementById('master-unit-tbody');
+    const tarifList = dashboardData?.master_tarif_layanan || [];
+    const unitList = dashboardData?.master_unit_camping || [];
+
+    if (tarifTbody) {
+      tarifTbody.innerHTML = tarifList
+        .map(
+          (t) => `
+          <tr class="hover:bg-slate-50/70" data-tarif-row="${App.escapeHtml(t.id_tarif)}">
+            <td class="px-5 py-3">
+              <p class="font-mono-code font-bold text-[#14351E] text-xs">${App.escapeHtml(t.id_tarif)}</p>
+              <p class="font-mono-code text-[10px] text-slate-400">${App.escapeHtml(t.kode_item)}</p>
+            </td>
+            <td class="px-5 py-3">
+              <input type="text" class="tarif-nama-input dw-input w-full min-w-[180px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white" value="${App.escapeHtml(t.nama_item)}" />
+            </td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 rounded bg-slate-100 font-mono-code text-[11px] font-semibold text-slate-700">${App.escapeHtml(t.kategori_item)}</span>
+              <span class="text-[11px] text-slate-400 ml-1">/ ${App.escapeHtml(t.satuan_hitung)}</span>
+            </td>
+            <td class="px-5 py-3">
+              <input type="number" min="0" step="1000" class="tarif-idr-input dw-input font-mono-code w-32 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white" value="${Number(t.tarif_idr)}" />
+            </td>
+            <td class="px-5 py-3 text-right">
+              <button type="button" data-save-tarif="${App.escapeHtml(t.id_tarif)}" class="btn-save-tarif btn-forest px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">Simpan</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      tarifTbody.querySelectorAll('.btn-save-tarif').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idTarif = btn.dataset.saveTarif;
+          const row = tarifTbody.querySelector(`tr[data-tarif-row="${idTarif}"]`);
+          const namaItem = row.querySelector('.tarif-nama-input').value.trim();
+          const tarifIdr = parseInt(row.querySelector('.tarif-idr-input').value, 10);
+          btn.disabled = true;
+          try {
+            const res = await App.apiRequest('api/master.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'update_tarif', id_tarif: idTarif, nama_item: namaItem, tarif_idr: tarifIdr }),
+            });
+            showToast(res.message || `Tarif ${idTarif} diperbarui.`);
+            await loadAllDashboardData();
+          } catch (err) {
+            showToast(err.message || 'Gagal memperbarui tarif.', 'error');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    if (unitTbody) {
+      unitTbody.innerHTML = unitList
+        .map(
+          (u) => `
+          <tr class="hover:bg-slate-50/70" data-unit-row="${App.escapeHtml(u.id_unit)}">
+            <td class="px-5 py-3">
+              <p class="font-mono-code font-bold text-[#14351E] text-xs">${App.escapeHtml(u.id_unit)}</p>
+              <p class="font-mono-code text-[10px] text-slate-400">${App.escapeHtml(u.kode_unit)}</p>
+            </td>
+            <td class="px-5 py-3">
+              <input type="text" class="unit-nama-input dw-input w-full min-w-[170px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white" value="${App.escapeHtml(u.nama_unit)}" />
+            </td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#1F542E] border border-emerald-200 font-mono-code text-[11px] font-semibold">${App.escapeHtml(u.tipe_unit)}</span>
+              <span class="block text-[11px] font-bold text-slate-600 mt-0.5">${App.formatIDR(u.tarif_malam_idr)}/mlm</span>
+            </td>
+            <td class="px-5 py-3">
+              <input type="number" min="1" max="50" class="unit-cap-input dw-input font-mono-code w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 bg-white" value="${Number(u.kapasitas_orang)}" />
+            </td>
+            <td class="px-5 py-3">
+              <select class="unit-status-input dw-input font-mono-code px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                ${['tersedia', 'perbaikan', 'nonaktif']
+                  .map((st) => `<option value="${st}" ${u.status_unit === st ? 'selected' : ''}>${st}</option>`)
+                  .join('')}
+              </select>
+            </td>
+            <td class="px-5 py-3 text-right">
+              <button type="button" data-save-unit="${App.escapeHtml(u.id_unit)}" class="btn-save-unit btn-forest px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">Simpan</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      unitTbody.querySelectorAll('.btn-save-unit').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idUnit = btn.dataset.saveUnit;
+          const row = unitTbody.querySelector(`tr[data-unit-row="${idUnit}"]`);
+          const namaUnit = row.querySelector('.unit-nama-input').value.trim();
+          const kapasitas = parseInt(row.querySelector('.unit-cap-input').value, 10);
+          const statusUnit = row.querySelector('.unit-status-input').value;
+          btn.disabled = true;
+          try {
+            const res = await App.apiRequest('api/master.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'update_unit', id_unit: idUnit, nama_unit: namaUnit, kapasitas_orang: kapasitas, status_unit: statusUnit }),
+            });
+            showToast(res.message || `Unit ${idUnit} diperbarui.`);
+            await loadAllDashboardData();
+          } catch (err) {
+            showToast(err.message || 'Gagal memperbarui unit.', 'error');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
   }
 
   /* ---------- Form 1: Tiket Kunjungan ---------- */
 
-  function updateKunjunganCalculations() {
-    const tanggalEl = document.getElementById('kjn-tanggal');
-    const idEl = document.getElementById('kjn-id');
-    const jumlahEl = document.getElementById('kjn-jumlah-orang');
-    const tarifEl = document.getElementById('kjn-tarif-satuan');
-    const totalEl = document.getElementById('kjn-total');
-    const formattedEl = document.getElementById('kjn-total-formatted');
-
-    const tarif = DW.getTarifById('TRF-01').tarif_idr;
-    const jumlah = Math.max(0, parseInt(jumlahEl.value, 10) || 0);
-    const total = jumlah * tarif;
-
-    tarifEl.value = tarif;
-    totalEl.value = total;
-    formattedEl.textContent = DW.formatIDR(total);
-
-    const existing = getKunjunganList();
-    idEl.value = DW.generateTransactionId('KJN', tanggalEl.value || DW.getTodayLocalISO(), existing, 'id_kunjungan');
-
-    updateJSONPreview();
-  }
-
   function initFormKunjungan() {
     const form = document.getElementById('form-kunjungan');
-    const tanggalEl = document.getElementById('kjn-tanggal');
-    const waktuEl = document.getElementById('kjn-waktu');
-    const tipeHariEl = document.getElementById('kjn-tipe-hari');
-    const jumlahEl = document.getElementById('kjn-jumlah-orang');
-    const btnNow = document.getElementById('btn-set-now');
+    if (!form) return;
+    const tglEl = document.getElementById('kjn-tanggal');
+    const wktEl = document.getElementById('kjn-waktu');
+    const tipeEl = document.getElementById('kjn-tipe-hari');
+    const orgEl = document.getElementById('kjn-jumlah-orang');
+    const totalEl = document.getElementById('kjn-total');
+    const fmtEl = document.getElementById('kjn-total-formatted');
 
-    const setDefaults = () => {
-      const today = DW.getTodayLocalISO();
-      tanggalEl.value = today;
-      tanggalEl.max = today;
-      waktuEl.value = DW.getCurrentTimeHMS();
-      tipeHariEl.value = DW.detectTipeHari(today);
-      jumlahEl.value = 1;
-      showFormErrors('error-kunjungan', []);
-      updateKunjunganCalculations();
+    const recalc = () => {
+      const n = Math.max(0, parseInt(orgEl.value, 10) || 0);
+      const total = n * getTarifById('TRF-01', 10000);
+      totalEl.value = total;
+      fmtEl.textContent = App.formatIDR(total);
     };
 
-    setDefaults();
+    const resetDefaults = () => {
+      const today = App.getTodayLocalISO();
+      tglEl.value = today;
+      tglEl.max = today;
+      wktEl.value = App.getCurrentTimeHMS();
+      tipeEl.value = App.detectTipeHari(today);
+      orgEl.value = 1;
+      showFormErrors('error-kunjungan', '');
+      recalc();
+    };
 
-    tanggalEl.addEventListener('change', () => {
-      if (tanggalEl.value) {
-        tipeHariEl.value = DW.detectTipeHari(tanggalEl.value);
-      }
-      updateKunjunganCalculations();
+    resetDefaults();
+    tglEl.addEventListener('change', () => {
+      if (tglEl.value) tipeEl.value = App.detectTipeHari(tglEl.value);
     });
-
-    waktuEl.addEventListener('change', updateJSONPreview);
-    tipeHariEl.addEventListener('change', updateJSONPreview);
-    jumlahEl.addEventListener('input', updateKunjunganCalculations);
-
-    if (btnNow) {
-      btnNow.addEventListener('click', () => {
-        waktuEl.value = DW.getCurrentTimeHMS();
-        updateJSONPreview();
-      });
-    }
-
-    form.addEventListener('reset', () => {
-      setTimeout(setDefaults, 0);
+    orgEl.addEventListener('input', recalc);
+    document.getElementById('btn-set-now')?.addEventListener('click', () => {
+      wktEl.value = App.getCurrentTimeHMS();
     });
+    form.addEventListener('reset', () => setTimeout(resetDefaults, 0));
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      const tanggal = tanggalEl.value.trim();
-      const waktu = DW.normalizeTimeHMS(waktuEl.value);
-      const idTarif = 'TRF-01';
-      const tipeHari = tipeHariEl.value;
-      const jumlahRaw = Number(jumlahEl.value);
-      const today = DW.getTodayLocalISO();
-      const errors = [];
-
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
-        errors.push({ field: 'tanggal_kunjungan', detail: 'Wajib diisi dengan format YYYY-MM-DD.' });
-      } else if (tanggal > today) {
-        errors.push({ field: 'tanggal_kunjungan', detail: `Tidak boleh tanggal masa depan (maksimal ${today}).` });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showFormErrors('error-kunjungan', '');
+      try {
+        const res = await App.apiRequest('api/kunjungan.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tanggal_kunjungan: tglEl.value,
+            waktu_masuk: App.normalizeTimeHMS(wktEl.value),
+            id_tarif: 'TRF-01',
+            tipe_hari: tipeEl.value,
+            jumlah_orang: parseInt(orgEl.value, 10),
+          }),
+        });
+        showToast(`Tiket kunjungan ${res.data.id_kunjungan} tersimpan (${App.formatIDR(res.data.total_tiket_idr)}).`);
+        resetDefaults();
+        await loadAllDashboardData();
+      } catch (err) {
+        showFormErrors('error-kunjungan', err.message, err.errors);
       }
-
-      if (!DW.isValidTimeHMS(waktu)) {
-        errors.push({ field: 'waktu_masuk', detail: 'Wajib diisi dengan format jam 24-jam valid (HH:MM:SS).' });
-      }
-
-      if (!DW.ENUMS.TIPE_HARI.includes(tipeHari)) {
-        errors.push({ field: 'tipe_hari', detail: 'Nilai harus salah satu dari: weekday, weekend_libur.' });
-      }
-
-      if (!Number.isInteger(jumlahRaw) || jumlahRaw < 1) {
-        errors.push({ field: 'jumlah_orang', detail: 'Wajib bilangan bulat positif (>= 1).' });
-      }
-
-      if (errors.length > 0) {
-        showFormErrors('error-kunjungan', errors);
-        return;
-      }
-
-      showFormErrors('error-kunjungan', []);
-
-      const requestPayload = {
-        tanggal_kunjungan: tanggal,
-        waktu_masuk: waktu,
-        id_tarif: idTarif,
-        jumlah_orang: jumlahRaw,
-        tipe_hari: tipeHari,
-      };
-
-      const tarifSatuan = DW.getTarifById(idTarif).tarif_idr;
-      const existing = getKunjunganList();
-      const record = {
-        id_kunjungan: DW.generateTransactionId('KJN', tanggal, existing, 'id_kunjungan'),
-        ...requestPayload,
-        tarif_satuan_idr: tarifSatuan,
-        total_tiket_idr: jumlahRaw * tarifSatuan,
-      };
-
-      if (DW.API_CONFIG.USE_LIVE_API) {
-        const ok = await postToBackend(DW.API_CONFIG.ENDPOINTS.KUNJUNGAN, requestPayload, 'error-kunjungan');
-        if (!ok) return;
-      }
-
-      existing.unshift(record);
-      DW.saveRecords(DW.STORAGE_KEYS.KUNJUNGAN, existing);
-      setDefaults();
-      refreshAllUI();
-      showToast(`Transaksi kunjungan ${record.id_kunjungan} berhasil dicatat (${DW.formatIDR(record.total_tiket_idr)}).`);
     });
   }
 
   /* ---------- Form 2: Parkir Kendaraan ---------- */
 
   function populateKunjunganDropdown() {
-    const select = document.getElementById('prk-id-kunjungan');
-    if (!select) return;
-    const currentValue = select.value;
-    const kunjunganList = getKunjunganList();
-
-    select.innerHTML =
+    const sel = document.getElementById('prk-id-kunjungan');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML =
       `<option value="">-- Tidak terhubung (null) --</option>` +
       kunjunganList
-        .map(
-          (k) =>
-            `<option value="${k.id_kunjungan}">${k.id_kunjungan} (${k.tanggal_kunjungan} • ${k.jumlah_orang} org)</option>`
-        )
+        .map((k) => `<option value="${App.escapeHtml(k.id_kunjungan)}">${App.escapeHtml(k.id_kunjungan)} (${k.tanggal_kunjungan} • ${k.jumlah_orang} org)</option>`)
         .join('');
-
-    if (currentValue && kunjunganList.some((k) => k.id_kunjungan === currentValue)) {
-      select.value = currentValue;
-    }
-  }
-
-  function updateParkirCalculations() {
-    const tanggalEl = document.getElementById('prk-tanggal');
-    const idEl = document.getElementById('prk-id');
-    const jumlahEl = document.getElementById('prk-jumlah-unit');
-    const tarifEl = document.getElementById('prk-tarif-satuan');
-    const totalEl = document.getElementById('prk-total');
-    const formattedEl = document.getElementById('prk-total-formatted');
-
-    const tarif = DW.getTarifById('TRF-02').tarif_idr;
-    const jumlah = Math.max(0, parseInt(jumlahEl.value, 10) || 0);
-    const total = jumlah * tarif;
-
-    tarifEl.value = tarif;
-    totalEl.value = total;
-    formattedEl.textContent = DW.formatIDR(total);
-
-    const existing = getParkirList();
-    idEl.value = DW.generateTransactionId('PRK', tanggalEl.value || DW.getTodayLocalISO(), existing, 'id_parkir');
-
-    updateJSONPreview();
+    if (prev) sel.value = prev;
   }
 
   function initFormParkir() {
     const form = document.getElementById('form-parkir');
-    const tanggalEl = document.getElementById('prk-tanggal');
-    const idKunjunganEl = document.getElementById('prk-id-kunjungan');
-    const jumlahEl = document.getElementById('prk-jumlah-unit');
-    const jenisRadios = form.querySelectorAll('input[name="jenis_kendaraan"]');
+    if (!form) return;
+    const tglEl = document.getElementById('prk-tanggal');
+    const kjnEl = document.getElementById('prk-id-kunjungan');
+    const unitEl = document.getElementById('prk-jumlah-unit');
+    const totalEl = document.getElementById('prk-total');
+    const fmtEl = document.getElementById('prk-total-formatted');
 
-    const setDefaults = () => {
-      tanggalEl.value = DW.getTodayLocalISO();
-      idKunjunganEl.value = '';
-      jumlahEl.value = 1;
-      const motorRadio = form.querySelector('input[name="jenis_kendaraan"][value="motor"]');
-      if (motorRadio) motorRadio.checked = true;
-      showFormErrors('error-parkir', []);
-      updateParkirCalculations();
+    const recalc = () => {
+      const n = Math.max(0, parseInt(unitEl.value, 10) || 0);
+      const total = n * getTarifById('TRF-02', 5000);
+      totalEl.value = total;
+      fmtEl.textContent = App.formatIDR(total);
     };
 
-    populateKunjunganDropdown();
-    setDefaults();
-
-    tanggalEl.addEventListener('change', updateParkirCalculations);
-    idKunjunganEl.addEventListener('change', updateJSONPreview);
-    jumlahEl.addEventListener('input', updateParkirCalculations);
-    jenisRadios.forEach((r) => r.addEventListener('change', updateJSONPreview));
-
-    form.addEventListener('reset', () => {
-      setTimeout(setDefaults, 0);
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      const tanggal = tanggalEl.value.trim();
-      const idKunjungan = idKunjunganEl.value.trim() || null;
-      const idTarif = 'TRF-02';
-      const checkedJenis = form.querySelector('input[name="jenis_kendaraan"]:checked');
-      const jenisKendaraan = checkedJenis ? checkedJenis.value : '';
-      const jumlahRaw = Number(jumlahEl.value);
-      const errors = [];
-
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
-        errors.push({ field: 'tanggal_parkir', detail: 'Wajib diisi dengan format YYYY-MM-DD.' });
-      }
-
-      if (!DW.ENUMS.JENIS_KENDARAAN.includes(jenisKendaraan)) {
-        errors.push({ field: 'jenis_kendaraan', detail: 'Nilai harus salah satu dari: motor, mobil.' });
-      }
-
-      if (!Number.isInteger(jumlahRaw) || jumlahRaw < 1) {
-        errors.push({ field: 'jumlah_unit_kendaraan', detail: 'Wajib bilangan bulat positif (>= 1).' });
-      }
-
-      if (errors.length > 0) {
-        showFormErrors('error-parkir', errors);
-        return;
-      }
-
-      showFormErrors('error-parkir', []);
-
-      const requestPayload = {
-        id_kunjungan: idKunjungan,
-        tanggal_parkir: tanggal,
-        id_tarif: idTarif,
-        jenis_kendaraan: jenisKendaraan,
-        jumlah_unit_kendaraan: jumlahRaw,
-      };
-
-      const tarifSatuan = DW.getTarifById(idTarif).tarif_idr;
-      const existing = getParkirList();
-      const record = {
-        id_parkir: DW.generateTransactionId('PRK', tanggal, existing, 'id_parkir'),
-        ...requestPayload,
-        tarif_satuan_idr: tarifSatuan,
-        total_parkir_idr: jumlahRaw * tarifSatuan,
-      };
-
-      if (DW.API_CONFIG.USE_LIVE_API) {
-        const ok = await postToBackend(DW.API_CONFIG.ENDPOINTS.PARKIR, requestPayload, 'error-parkir');
-        if (!ok) return;
-      }
-
-      existing.unshift(record);
-      DW.saveRecords(DW.STORAGE_KEYS.PARKIR, existing);
-      setDefaults();
-      refreshAllUI();
-      showToast(`Transaksi parkir ${record.id_parkir} berhasil dicatat (${DW.formatIDR(record.total_parkir_idr)}).`);
-    });
-  }
-
-  /* ---------- Form 3: Sewa Rumah Camping ---------- */
-
-  function populateCampingUnitDropdown() {
-    const select = document.getElementById('cmp-unit');
-    const checkinEl = document.getElementById('cmp-checkin');
-    const checkoutEl = document.getElementById('cmp-checkout');
-    if (!select) return;
-
-    const prevValue = select.value;
-    const checkin = checkinEl.value;
-    const checkout = checkoutEl.value;
-    const bookings = getCampingList();
-
-    select.innerHTML = DW.MASTER_UNIT_CAMPING.filter((u) => u.status_unit === 'tersedia')
-      .map((unit) => {
-        const tarif = DW.getTarifById(unit.id_tarif);
-        const conflict = DW.findCampingConflict(unit.id_unit, checkin, checkout, bookings);
-        const conflictLabel = conflict
-          ? ` — [TERISI: ${conflict.tanggal_checkin} s.d. ${conflict.tanggal_checkout} (${conflict.status_sewa})]`
-          : ' — [Tersedia]';
-        return `<option value="${unit.id_unit}">${unit.nama_unit} (${unit.kode_unit} • ${unit.kapasitas_orang} org • ${DW.formatIDR(tarif.tarif_idr)}/mlm)${conflictLabel}</option>`;
-      })
-      .join('');
-
-    if (prevValue && DW.MASTER_UNIT_CAMPING.some((u) => u.id_unit === prevValue)) {
-      select.value = prevValue;
-    }
-  }
-
-  function updateCampingCalculations() {
-    const idEl = document.getElementById('cmp-id');
-    const unitEl = document.getElementById('cmp-unit');
-    const checkinEl = document.getElementById('cmp-checkin');
-    const checkoutEl = document.getElementById('cmp-checkout');
-    const malamEl = document.getElementById('cmp-malam');
-    const idTarifEl = document.getElementById('cmp-tarif-id');
-    const tarifMalamEl = document.getElementById('cmp-tarif-malam');
-    const totalEl = document.getElementById('cmp-total');
-    const formattedEl = document.getElementById('cmp-total-formatted');
-    const statusEl = document.getElementById('cmp-status');
-    const conflictBanner = document.getElementById('conflict-banner-camping');
-
-    const unit = DW.getUnitById(unitEl.value) || DW.MASTER_UNIT_CAMPING[0];
-    const tarif = DW.getTarifById(unit.id_tarif);
-    const nights = DW.diffDaysISO(checkinEl.value, checkoutEl.value);
-    const validNights = nights > 0 ? nights : 0;
-    const total = validNights * tarif.tarif_idr;
-
-    idTarifEl.value = tarif.id_tarif;
-    tarifMalamEl.value = tarif.tarif_idr;
-    malamEl.value = validNights;
-    totalEl.value = total;
-    formattedEl.textContent = validNights > 0 ? DW.formatIDR(total) : 'Rp 0 (Cek tanggal)';
-
-    const existing = getCampingList();
-    idEl.value = DW.generateTransactionId(
-      'CMP',
-      checkinEl.value || DW.getTodayLocalISO(),
-      existing,
-      'id_sewa_camping'
-    );
-
-    // Real-time double booking check (status 'batal' tidak mengunci unit)
-    const statusVal = statusEl.value;
-    const conflict =
-      validNights >= 1 && statusVal !== 'batal'
-        ? DW.findCampingConflict(unit.id_unit, checkinEl.value, checkoutEl.value, existing)
-        : null;
-
-    if (conflict) {
-      conflictBanner.innerHTML = `
-        <strong>Peringatan Double Booking (409 Conflict):</strong> Unit <code class="font-mono-code font-bold">${unit.id_unit}</code> (${unit.nama_unit}) sudah memiliki reservasi aktif <strong>${conflict.id_sewa_camping}</strong> (${conflict.tanggal_checkin} s.d. ${conflict.tanggal_checkout}, status: <code class="font-mono-code">${conflict.status_sewa}</code>). Pilih unit lain atau ubah tanggal.
-      `;
-      conflictBanner.classList.remove('hidden');
-    } else {
-      conflictBanner.classList.add('hidden');
-      conflictBanner.innerHTML = '';
-    }
-
-    updateJSONPreview();
-  }
-
-  function initFormCamping() {
-    const form = document.getElementById('form-camping');
-    const unitEl = document.getElementById('cmp-unit');
-    const checkinEl = document.getElementById('cmp-checkin');
-    const checkoutEl = document.getElementById('cmp-checkout');
-    const statusEl = document.getElementById('cmp-status');
-
-    const setDefaults = () => {
-      const today = DW.getTodayLocalISO();
-      checkinEl.value = today;
-      checkoutEl.value = DW.addDaysISO(today, 1);
-      statusEl.value = 'booked';
-      populateCampingUnitDropdown();
-      showFormErrors('error-camping', []);
-      updateCampingCalculations();
+    const resetDefaults = () => {
+      tglEl.value = App.getTodayLocalISO();
+      kjnEl.value = '';
+      unitEl.value = 1;
+      const motor = form.querySelector('input[name="jenis_kendaraan"][value="motor"]');
+      if (motor) motor.checked = true;
+      showFormErrors('error-parkir', '');
+      recalc();
     };
 
-    setDefaults();
+    resetDefaults();
+    unitEl.addEventListener('input', recalc);
+    form.addEventListener('reset', () => setTimeout(resetDefaults, 0));
 
-    checkinEl.addEventListener('change', () => {
-      if (checkinEl.value && checkoutEl.value <= checkinEl.value) {
-        checkoutEl.value = DW.addDaysISO(checkinEl.value, 1);
-      }
-      populateCampingUnitDropdown();
-      updateCampingCalculations();
-    });
-
-    checkoutEl.addEventListener('change', () => {
-      populateCampingUnitDropdown();
-      updateCampingCalculations();
-    });
-
-    unitEl.addEventListener('change', updateCampingCalculations);
-    statusEl.addEventListener('change', updateCampingCalculations);
-
-    form.addEventListener('reset', () => {
-      setTimeout(setDefaults, 0);
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      const idUnit = unitEl.value;
-      const unit = DW.getUnitById(idUnit);
-      const checkin = checkinEl.value.trim();
-      const checkout = checkoutEl.value.trim();
-      const statusSewa = statusEl.value;
-      const nights = DW.diffDaysISO(checkin, checkout);
-      const errors = [];
-
-      if (!unit) {
-        errors.push({ field: 'id_unit', detail: 'Pilih unit rumah camping yang valid.' });
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(checkin)) {
-        errors.push({ field: 'tanggal_checkin', detail: 'Wajib diisi dengan format YYYY-MM-DD.' });
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(checkout)) {
-        errors.push({ field: 'tanggal_checkout', detail: 'Wajib diisi dengan format YYYY-MM-DD.' });
-      } else if (nights < 1) {
-        errors.push({
-          field: 'tanggal_checkout',
-          detail: 'tanggal_checkout harus lebih besar dari tanggal_checkin (minimal 1 malam).',
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showFormErrors('error-parkir', '');
+      const jenis = form.querySelector('input[name="jenis_kendaraan"]:checked')?.value || 'motor';
+      try {
+        const res = await App.apiRequest('api/parkir.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id_kunjungan: kjnEl.value || null,
+            tanggal_parkir: tglEl.value,
+            id_tarif: 'TRF-02',
+            jenis_kendaraan: jenis,
+            jumlah_unit_kendaraan: parseInt(unitEl.value, 10),
+          }),
         });
+        showToast(`Parkir ${res.data.id_parkir} tersimpan (${App.formatIDR(res.data.total_parkir_idr)}).`);
+        resetDefaults();
+        await loadAllDashboardData();
+      } catch (err) {
+        showFormErrors('error-parkir', err.message, err.errors);
       }
-      if (!DW.ENUMS.STATUS_SEWA.includes(statusSewa)) {
-        errors.push({ field: 'status_sewa', detail: 'Nilai harus salah satu dari: booked, checkin, selesai, batal.' });
-      }
-
-      const existing = getCampingList();
-      if (unit && nights >= 1 && statusSewa !== 'batal') {
-        const conflict = DW.findCampingConflict(idUnit, checkin, checkout, existing);
-        if (conflict) {
-          errors.push({
-            field: 'id_unit',
-            detail: `Double booking terdeteksi! Unit ${idUnit} sudah terisi oleh ${conflict.id_sewa_camping} (${conflict.tanggal_checkin} s.d. ${conflict.tanggal_checkout}, status: ${conflict.status_sewa}).`,
-          });
-        }
-      }
-
-      if (errors.length > 0) {
-        showFormErrors('error-camping', errors);
-        return;
-      }
-
-      showFormErrors('error-camping', []);
-
-      const idTarif = unit.id_tarif;
-      const tarifMalam = DW.getTarifById(idTarif).tarif_idr;
-
-      const requestPayload = {
-        id_unit: idUnit,
-        id_tarif: idTarif,
-        tanggal_checkin: checkin,
-        tanggal_checkout: checkout,
-        status_sewa: statusSewa,
-      };
-
-      const record = {
-        id_sewa_camping: DW.generateTransactionId('CMP', checkin, existing, 'id_sewa_camping'),
-        ...requestPayload,
-        jumlah_malam: nights,
-        tarif_malam_idr: tarifMalam,
-        total_sewa_idr: nights * tarifMalam,
-      };
-
-      if (DW.API_CONFIG.USE_LIVE_API) {
-        const ok = await postToBackend(DW.API_CONFIG.ENDPOINTS.SEWA_CAMPING, requestPayload, 'error-camping');
-        if (!ok) return;
-      }
-
-      existing.unshift(record);
-      DW.saveRecords(DW.STORAGE_KEYS.SEWA_CAMPING, existing);
-      setDefaults();
-      refreshAllUI();
-      showToast(`Reservasi ${record.id_sewa_camping} (${unit.nama_unit}) berhasil disimpan.`);
     });
   }
 
-  /* ---------- Optional Live Backend POST Helper ---------- */
+  /* ---------- Form 3: Sewa Camping (Admin Walk-in) ---------- */
 
-  async function postToBackend(endpoint, payload, errorContainerId) {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        const errList = Array.isArray(json.errors)
-          ? json.errors
-          : [{ field: 'api', detail: json.message || 'Gagal menyimpan data ke server.' }];
-        showFormErrors(errorContainerId, errList);
-        return false;
+  function populateAdminCampingUnits() {
+    const sel = document.getElementById('cmp-unit');
+    const units = dashboardData?.master_unit_camping || [];
+    if (!sel || units.length === 0) return;
+    const prev = sel.value;
+    sel.innerHTML = units
+      .map(
+        (u) =>
+          `<option value="${App.escapeHtml(u.id_unit)}" data-tarif="${u.tarif_malam_idr}">${App.escapeHtml(u.nama_unit)} (${App.escapeHtml(u.id_unit)} • ${App.formatIDR(u.tarif_malam_idr)}/mlm)</option>`
+      )
+      .join('');
+    if (prev && units.some((u) => u.id_unit === prev)) sel.value = prev;
+    recalcAdminCamping();
+  }
+
+  function recalcAdminCamping() {
+    const unitSel = document.getElementById('cmp-unit');
+    const inEl = document.getElementById('cmp-checkin');
+    const outEl = document.getElementById('cmp-checkout');
+    if (!unitSel || !inEl || !outEl) return;
+    const nights = Math.max(0, App.diffDaysISO(inEl.value, outEl.value));
+    const opt = unitSel.options[unitSel.selectedIndex];
+    const tarif = Number(opt?.dataset.tarif || 30000);
+    const total = nights * tarif;
+
+    document.getElementById('cmp-malam').value = nights;
+    document.getElementById('cmp-tarif-malam').value = tarif;
+    document.getElementById('cmp-total').value = total;
+    document.getElementById('cmp-total-formatted').textContent = App.formatIDR(total);
+  }
+
+  function initFormCampingAdmin() {
+    const form = document.getElementById('form-camping-admin');
+    if (!form) return;
+    const unitSel = document.getElementById('cmp-unit');
+    const inEl = document.getElementById('cmp-checkin');
+    const outEl = document.getElementById('cmp-checkout');
+
+    const resetDefaults = () => {
+      const today = App.getTodayLocalISO();
+      inEl.value = today;
+      outEl.value = App.addDaysISO(today, 1);
+      showFormErrors('error-camping', '');
+      recalcAdminCamping();
+    };
+
+    resetDefaults();
+    unitSel.addEventListener('change', recalcAdminCamping);
+    inEl.addEventListener('change', () => {
+      if (inEl.value && outEl.value <= inEl.value) outEl.value = App.addDaysISO(inEl.value, 1);
+      recalcAdminCamping();
+    });
+    outEl.addEventListener('change', recalcAdminCamping);
+    form.addEventListener('reset', () => setTimeout(resetDefaults, 0));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showFormErrors('error-camping', '');
+      try {
+        const fd = new FormData(form);
+        fd.set('setuju_tata_tertib', '1');
+        const res = await App.apiRequest('api/sewa-camping.php', {
+          method: 'POST',
+          body: fd,
+        });
+        showToast(`Reservasi ${res.data.id_sewa_camping} tersimpan (${App.formatIDR(res.data.total_sewa_idr)}).`);
+        form.reset();
+        resetDefaults();
+        await loadAllDashboardData();
+      } catch (err) {
+        showFormErrors('error-camping', err.message, err.errors);
       }
-      return true;
-    } catch {
-      showFormErrors(errorContainerId, [{ field: 'network', detail: 'Tidak dapat terhubung ke REST API Backend.' }]);
-      return false;
-    }
+    });
   }
 
-  /* ---------- Live JSON Request Preview ---------- */
-
-  function updateJSONPreview() {
-    const preEl = document.getElementById('json-payload-preview');
-    const badgeEl = document.getElementById('json-endpoint-badge');
-    if (!preEl || !badgeEl) return;
-
-    let endpoint = 'POST /api/v1/transaksi/kunjungan';
-    let payload = {};
-
-    if (activeFormTab === 'kunjungan') {
-      endpoint = 'POST /api/v1/transaksi/kunjungan';
-      payload = {
-        tanggal_kunjungan: document.getElementById('kjn-tanggal')?.value || '',
-        waktu_masuk: DW.normalizeTimeHMS(document.getElementById('kjn-waktu')?.value || ''),
-        id_tarif: document.getElementById('kjn-tarif-id')?.value || 'TRF-01',
-        jumlah_orang: parseInt(document.getElementById('kjn-jumlah-orang')?.value, 10) || 0,
-        tipe_hari: document.getElementById('kjn-tipe-hari')?.value || 'weekday',
-      };
-    } else if (activeFormTab === 'parkir') {
-      endpoint = 'POST /api/v1/transaksi/parkir';
-      const checkedJenis = document.querySelector('#form-parkir input[name="jenis_kendaraan"]:checked');
-      const idKunjungan = document.getElementById('prk-id-kunjungan')?.value || '';
-      payload = {
-        id_kunjungan: idKunjungan || null,
-        tanggal_parkir: document.getElementById('prk-tanggal')?.value || '',
-        id_tarif: document.getElementById('prk-tarif-id')?.value || 'TRF-02',
-        jenis_kendaraan: checkedJenis ? checkedJenis.value : 'motor',
-        jumlah_unit_kendaraan: parseInt(document.getElementById('prk-jumlah-unit')?.value, 10) || 0,
-      };
-    } else if (activeFormTab === 'camping') {
-      endpoint = 'POST /api/v1/transaksi/sewa-camping';
-      payload = {
-        id_unit: document.getElementById('cmp-unit')?.value || 'UNT-K01',
-        id_tarif: document.getElementById('cmp-tarif-id')?.value || 'TRF-03',
-        tanggal_checkin: document.getElementById('cmp-checkin')?.value || '',
-        tanggal_checkout: document.getElementById('cmp-checkout')?.value || '',
-        status_sewa: document.getElementById('cmp-status')?.value || 'booked',
-      };
-    }
-
-    badgeEl.textContent = endpoint;
-    preEl.textContent = JSON.stringify(payload, null, 2);
-  }
-
-  /* ---------- History Table (Hanya Transaksi Harian Baru) ---------- */
+  /* ---------- History Table (Kunjungan, Parkir, & Sewa Camping) ---------- */
 
   function renderHistoryTable() {
     const thead = document.getElementById('history-thead');
@@ -728,7 +617,6 @@
     if (!thead || !tbody) return;
 
     if (activeHistoryTab === 'kunjungan') {
-      const rows = getKunjunganList();
       thead.innerHTML = `
         <tr>
           <th class="px-5 py-3">ID Kunjungan</th>
@@ -738,29 +626,24 @@
           <th class="px-5 py-3 text-right">Total Tiket</th>
         </tr>
       `;
-      if (rows.length === 0) {
-        tbody.innerHTML = emptyRowHTML(5, 'Belum ada transaksi tiket kunjungan harian baru yang dicatat.');
+      if (kunjunganList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-400">Belum ada transaksi tiket kunjungan harian baru.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows
+      tbody.innerHTML = kunjunganList
         .map(
           (r) => `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="px-5 py-3.5 font-mono-code font-semibold text-brand-900">${r.id_kunjungan}</td>
-            <td class="px-5 py-3.5">${r.tanggal_kunjungan} <span class="font-mono-code text-slate-400 ml-1">${r.waktu_masuk}</span></td>
-            <td class="px-5 py-3.5">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono-code font-semibold ${
-                r.tipe_hari === 'weekend_libur' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700'
-              }">${r.tipe_hari}</span>
-            </td>
-            <td class="px-5 py-3.5 text-right font-semibold">${r.jumlah_orang} orang</td>
-            <td class="px-5 py-3.5 text-right font-bold text-slate-900">${DW.formatIDR(r.total_tiket_idr)}</td>
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono-code font-bold text-[#163C21]">${App.escapeHtml(r.id_kunjungan)}</td>
+            <td class="px-5 py-3">${App.escapeHtml(r.tanggal_kunjungan)} <span class="font-mono-code text-slate-400 ml-1">${App.escapeHtml(r.waktu_masuk)}</span></td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-mono-code text-[11px] font-semibold">${App.escapeHtml(r.tipe_hari)}</span></td>
+            <td class="px-5 py-3 text-right font-semibold">${r.jumlah_orang} org</td>
+            <td class="px-5 py-3 text-right font-bold text-slate-900">${App.formatIDR(r.total_tiket_idr)}</td>
           </tr>
         `
         )
         .join('');
     } else if (activeHistoryTab === 'parkir') {
-      const rows = getParkirList();
       thead.innerHTML = `
         <tr>
           <th class="px-5 py-3">ID Parkir</th>
@@ -771,184 +654,149 @@
           <th class="px-5 py-3 text-right">Total Parkir</th>
         </tr>
       `;
-      if (rows.length === 0) {
-        tbody.innerHTML = emptyRowHTML(6, 'Belum ada transaksi parkir kendaraan baru yang dicatat.');
+      if (parkirList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-slate-400">Belum ada transaksi parkir kendaraan harian baru.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows
+      tbody.innerHTML = parkirList
         .map(
           (r) => `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="px-5 py-3.5 font-mono-code font-semibold text-sky-900">${r.id_parkir}</td>
-            <td class="px-5 py-3.5">${r.tanggal_parkir}</td>
-            <td class="px-5 py-3.5 font-mono-code text-slate-500">${r.id_kunjungan || 'null'}</td>
-            <td class="px-5 py-3.5">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono-code font-semibold bg-sky-50 text-sky-800 border border-sky-200">${r.jenis_kendaraan}</span>
-            </td>
-            <td class="px-5 py-3.5 text-right font-semibold">${r.jumlah_unit_kendaraan} unit</td>
-            <td class="px-5 py-3.5 text-right font-bold text-slate-900">${DW.formatIDR(r.total_parkir_idr)}</td>
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono-code font-bold text-sky-900">${App.escapeHtml(r.id_parkir)}</td>
+            <td class="px-5 py-3">${App.escapeHtml(r.tanggal_parkir)}</td>
+            <td class="px-5 py-3 font-mono-code text-slate-500">${App.escapeHtml(r.id_kunjungan || 'null')}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 font-mono-code text-[11px] font-semibold">${App.escapeHtml(r.jenis_kendaraan)}</span></td>
+            <td class="px-5 py-3 text-right font-semibold">${r.jumlah_unit_kendaraan} unit</td>
+            <td class="px-5 py-3 text-right font-bold text-slate-900">${App.formatIDR(r.total_parkir_idr)}</td>
           </tr>
         `
         )
         .join('');
-    } else if (activeHistoryTab === 'camping') {
-      const rows = getCampingList();
+    } else {
       thead.innerHTML = `
         <tr>
-          <th class="px-5 py-3">ID Reservasi</th>
-          <th class="px-5 py-3">Unit</th>
-          <th class="px-5 py-3">Check-in &rarr; Check-out</th>
-          <th class="px-5 py-3 text-right">Malam</th>
-          <th class="px-5 py-3 text-right">Total Sewa</th>
-          <th class="px-5 py-3">Status Sewa</th>
+          <th class="px-3.5 py-3">Pemesan &amp; WhatsApp</th>
+          <th class="px-3.5 py-3">Unit &amp; Jadwal</th>
+          <th class="px-3.5 py-3 text-right">Total Sewa</th>
+          <th class="px-3.5 py-3 text-center">Foto KTP</th>
+          <th class="px-3.5 py-3">Status Sewa</th>
         </tr>
       `;
-      if (rows.length === 0) {
-        tbody.innerHTML = emptyRowHTML(6, 'Belum ada reservasi sewa rumah camping yang dicatat.');
-        return;
-      }
-      tbody.innerHTML = rows
-        .map((r) => {
-          const unit = DW.getUnitById(r.id_unit);
-          return `
-            <tr class="hover:bg-slate-50/80 transition-colors">
-              <td class="px-5 py-3.5 font-mono-code font-semibold text-amber-900">${r.id_sewa_camping}</td>
-              <td class="px-5 py-3.5">
-                <span class="font-semibold text-slate-800">${unit ? unit.nama_unit : r.id_unit}</span>
-                <span class="block text-[10px] font-mono-code text-slate-400">${r.id_unit} • ${r.id_tarif}</span>
-              </td>
-              <td class="px-5 py-3.5 font-mono-code text-xs">${r.tanggal_checkin} &rarr; ${r.tanggal_checkout}</td>
-              <td class="px-5 py-3.5 text-right font-semibold">${r.jumlah_malam} malam</td>
-              <td class="px-5 py-3.5 text-right font-bold text-slate-900">${DW.formatIDR(r.total_sewa_idr)}</td>
-              <td class="px-5 py-3.5">
-                <select
-                  data-camping-status-id="${r.id_sewa_camping}"
-                  aria-label="Ubah status sewa ${r.id_sewa_camping}"
-                  class="camping-status-inline font-mono-code text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 bg-white"
-                >
-                  ${DW.ENUMS.STATUS_SEWA.map(
-                    (st) => `<option value="${st}" ${r.status_sewa === st ? 'selected' : ''}>${st}</option>`
-                  ).join('')}
-                </select>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      // Attach inline status update handlers with double-booking check on reactivation
-      tbody.querySelectorAll('.camping-status-inline').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const id = sel.dataset.campingStatusId;
-          const nextStatus = sel.value;
-          const list = getCampingList();
-          const idx = list.findIndex((item) => item.id_sewa_camping === id);
-          if (idx === -1) return;
-
-          const current = list[idx];
-          if (nextStatus !== 'batal') {
-            const conflict = DW.findCampingConflict(
-              current.id_unit,
-              current.tanggal_checkin,
-              current.tanggal_checkout,
-              list,
-              current.id_sewa_camping
-            );
-            if (conflict) {
-              sel.value = current.status_sewa;
-              showToast(
-                `Gagal mengubah status ke "${nextStatus}": bentrok dengan ${conflict.id_sewa_camping}.`,
-                'error'
-              );
-              return;
-            }
-          }
-
-          list[idx].status_sewa = nextStatus;
-          DW.saveRecords(DW.STORAGE_KEYS.SEWA_CAMPING, list);
-          refreshAllUI();
-          showToast(`Status ${id} diperbarui menjadi "${nextStatus}".`);
-        });
-      });
+      tbody.innerHTML = buildCampingRowsHtml(campingList);
+      bindCampingTableInteractions(tbody);
     }
   }
 
-  function emptyRowHTML(colspan, message) {
-    return `
-      <tr>
-        <td colspan="${colspan}" class="px-5 py-10 text-center text-xs text-slate-400">
-          ${message}
-        </td>
-      </tr>
-    `;
+  /* ---------- Tabs & Modal Handlers ---------- */
+
+  function setHistoryTab(tabName) {
+    activeHistoryTab = tabName;
+    document.querySelectorAll('.history-tab-btn').forEach((b) => {
+      const active = b.dataset.historyTab === tabName;
+      b.classList.toggle('bg-white', active);
+      b.classList.toggle('text-[#1E4F2C]', active);
+      b.classList.toggle('font-bold', active);
+      b.classList.toggle('shadow-sm', active);
+      b.classList.toggle('text-slate-600', !active);
+      b.classList.toggle('font-semibold', !active);
+    });
+    renderHistoryTable();
   }
 
-  /* ---------- Tabs Initialization ---------- */
-
-  function initTabs() {
-    const formTabBtns = document.querySelectorAll('.form-tab-btn');
+  function initTabsAndModals() {
+    const formTabs = document.querySelectorAll('.form-tab-btn');
     const panels = {
       kunjungan: document.getElementById('panel-kunjungan'),
       parkir: document.getElementById('panel-parkir'),
       camping: document.getElementById('panel-camping'),
     };
 
-    formTabBtns.forEach((btn) => {
+    formTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeFormTab = btn.dataset.tab;
-        formTabBtns.forEach((b) => {
+        const target = btn.dataset.tab;
+        formTabs.forEach((b) => {
           const active = b === btn;
-          b.setAttribute('aria-selected', String(active));
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
           b.classList.toggle('bg-white', active);
-          b.classList.toggle('border-brand-700', active);
-          b.classList.toggle('text-brand-800', active);
+          b.classList.toggle('border-[#2E6F40]', active);
+          b.classList.toggle('text-[#1E4F2C]', active);
           b.classList.toggle('font-bold', active);
           b.classList.toggle('border-transparent', !active);
           b.classList.toggle('text-slate-600', !active);
           b.classList.toggle('font-semibold', !active);
         });
-        Object.entries(panels).forEach(([key, panel]) => {
-          if (panel) panel.classList.toggle('hidden', key !== activeFormTab);
-        });
-        updateJSONPreview();
+        Object.entries(panels).forEach(([k, p]) => p?.classList.toggle('hidden', k !== target));
+        // Sinkronkan tab tabel riwayat di bawah agar langsung menampilkan data yang sesuai
+        if (target === 'kunjungan' || target === 'parkir' || target === 'camping') {
+          setHistoryTab(target);
+        }
       });
     });
 
-    const historyTabBtns = document.querySelectorAll('.history-tab-btn');
-    historyTabBtns.forEach((btn) => {
+    document.querySelectorAll('.history-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setHistoryTab(btn.dataset.historyTab));
+    });
+
+    const masterTabs = document.querySelectorAll('.master-tab-btn');
+    const masterPanels = {
+      tarif: document.getElementById('master-panel-tarif'),
+      unit: document.getElementById('master-panel-unit'),
+    };
+    masterTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeHistoryTab = btn.dataset.historyTab;
-        historyTabBtns.forEach((b) => {
+        const target = btn.dataset.masterTab;
+        masterTabs.forEach((b) => {
           const active = b === btn;
-          b.classList.toggle('bg-white', active);
-          b.classList.toggle('text-brand-900', active);
-          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('bg-[#2E6F40]', active);
+          b.classList.toggle('text-white', active);
           b.classList.toggle('font-bold', active);
-          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-emerald-200/80', !active);
           b.classList.toggle('font-semibold', !active);
         });
-        renderHistoryTable();
+        Object.entries(masterPanels).forEach(([k, p]) => p?.classList.toggle('hidden', k !== target));
       });
+    });
+
+    document.getElementById('filter-camping-status')?.addEventListener('change', renderIncomingCampingTable);
+    document.getElementById('btn-refresh-data')?.addEventListener('click', async () => {
+      await loadAllDashboardData();
+      showToast('Data dashboard diperbarui dari db_desawise.');
+    });
+
+    const lightbox = document.getElementById('ktp-lightbox-modal');
+    document.getElementById('close-ktp-lightbox')?.addEventListener('click', () => lightbox?.classList.add('hidden'));
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.add('hidden');
+    });
+
+    document.getElementById('btn-logout')?.addEventListener('click', async () => {
+      await App.logout();
+      window.location.href = 'login-admin.html';
     });
   }
 
-  function refreshAllUI() {
-    renderSummaryCards();
-    renderMiniUnitList();
-    populateKunjunganDropdown();
-    populateCampingUnitDropdown();
-    updateKunjunganCalculations();
-    updateParkirCalculations();
-    updateCampingCalculations();
-    renderHistoryTable();
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    initSessionHeader();
-    initTabs();
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Pasang tab & form listener lebih dulu agar interaksi UI selalu responsif
+    initTabsAndModals();
     initFormKunjungan();
     initFormParkir();
-    initFormCamping();
-    refreshAllUI();
+    initFormCampingAdmin();
+
+    const user = await App.fetchCurrentUser();
+    if (!user || (user.role !== 'admin' && user.role !== 'pengelola')) {
+      window.location.href = 'login-admin.html';
+      return;
+    }
+
+    document.getElementById('admin-name').textContent = user.nama || user.username;
+    document.getElementById('admin-role').textContent = user.role;
+    document.getElementById('admin-avatar').textContent = (user.nama || user.username).slice(0, 2).toUpperCase();
+
+    try {
+      await loadAllDashboardData();
+    } catch (err) {
+      showToast(err.message || 'Gagal memuat data dari MySQL db_desawise.', 'error');
+    }
   });
 })();

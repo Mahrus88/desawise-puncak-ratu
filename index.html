@@ -152,34 +152,129 @@
       </div>
     </section>
 
-    <!-- Bar Info Harga Tiket Masuk (Aktif dari API master_tarif_layanan) -->
-    <section id="bar-tiket" class="bg-[#152E1E] border-y border-white/10">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <span class="w-10 h-10 rounded-xl bg-[#2E6F40]/35 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
-            </svg>
-          </span>
+    <!-- Section: Informasi Tiket Masuk & Jam Operasional (Aktif dari API master_tarif_layanan) -->
+    <section
+      id="bar-tiket"
+      class="scroll-mt-20 bg-[#13291B] border-y border-white/10 py-14 sm:py-16"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        <!-- Header Bagian -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300/80">Harga Tiket Masuk</p>
-            <p class="text-xl font-extrabold text-white leading-tight">
-              <span id="bar-harga-tiket">Rp 10.000</span>
-              <span class="text-xs font-medium text-[#9DB5A6]">/ orang</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C3B28] border border-emerald-400/25 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+              <span>&#10022;</span>
+              <span>Info Kunjungan</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2.5 tracking-tight">
+              Informasi Tiket Masuk &amp; Jam Operasional
+            </h2>
+            <p class="text-xs sm:text-sm text-[#9DB5A6] mt-1.5">
+              Rincian tarif masuk harian, parkir kendaraan, dan jam layanan wisata Puncak Ratu.
             </p>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0F2316] border border-emerald-400/25 text-xs font-semibold text-emerald-200 self-start md:self-auto shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#4ADE80]"></span>
+            <span>Buka Setiap Hari &bull; 24 Jam</span>
+          </span>
+        </div>
+
+        <!-- Kartu Informasi Lengkap -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Harga Tiket Masuk -->
+          <div class="forest-card-inner rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Harga Tiket Masuk</span>
+              <span class="w-9 h-9 rounded-xl bg-[#2E6F40]/40 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <p class="text-2xl font-extrabold text-[#4ADE80] leading-tight">
+                <span id="bar-harga-tiket">Rp 10.000</span>
+                <span class="text-xs font-medium text-[#9DB5A6]">/ orang</span>
+              </p>
+              <p class="text-[11px] text-[#9DB5A6] mt-1.5">Akses masuk kawasan wisata &amp; spot panorama bukit.</p>
+            </div>
+          </div>
+
+          <!-- Parkir Motor -->
+          <div class="forest-card-inner rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Parkir Motor</span>
+              <span class="w-9 h-9 rounded-xl bg-[#2E6F40]/40 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 17.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm13 0a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 15h5.5l2-5.5H13m-5 5.5L10.5 9.5H8" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <p class="text-2xl font-extrabold text-white leading-tight">
+                Rp 2.000
+                <span class="text-xs font-medium text-[#9DB5A6]">/ motor</span>
+              </p>
+              <p class="text-[11px] text-[#9DB5A6] mt-1.5">Area parkir roda dua tertata dekat pintu loket.</p>
+            </div>
+          </div>
+
+          <!-- Parkir Mobil -->
+          <div class="forest-card-inner rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Parkir Mobil</span>
+              <span class="w-9 h-9 rounded-xl bg-[#2E6F40]/40 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M6 14.25h12" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <p class="text-2xl font-extrabold text-white leading-tight">
+                Rp 5.000
+                <span class="text-xs font-medium text-[#9DB5A6]">/ mobil</span>
+              </p>
+              <p class="text-[11px] text-[#9DB5A6] mt-1.5">Lahan parkir luas untuk kendaraan roda empat &amp; rombongan.</p>
+            </div>
+          </div>
+
+          <!-- Jam Buka -->
+          <div class="forest-card-inner rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Jam Operasional</span>
+              <span class="w-9 h-9 rounded-xl bg-[#2E6F40]/40 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <div>
+              <p class="text-2xl font-extrabold text-white leading-tight">
+                Buka 24 Jam
+              </p>
+              <p class="text-[11px] text-[#9DB5A6] mt-1.5">Melayani kunjungan wisata harian &amp; camping setiap hari.</p>
+            </div>
           </div>
         </div>
 
-        <p class="text-xs text-[#9DB5A6] text-center md:text-left">
-          Tiket masuk tidak termasuk biaya menginap atau sewa paket camping
-        </p>
-
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F2316] border border-white/10 text-[11px] font-semibold text-emerald-200 shrink-0">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Wisata &amp; Camping</span>
-        </span>
+        <!-- Keterangan Pembayaran di Loket Masuk -->
+        <div class="rounded-2xl bg-[#0F2316] border border-emerald-400/20 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#2E6F40]/40 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5">i</span>
+            <div class="text-xs text-[#C7DDD0] leading-relaxed">
+              <p class="font-bold text-white">Pembayaran Langsung di Loket Masuk</p>
+              <p class="text-[#9DB5A6] mt-0.5">
+                Tiket masuk dan retribusi parkir dibayarkan secara langsung kepada petugas di loket masuk Puncak Ratu saat kedatangan. Tiket masuk belum termasuk biaya menginap atau sewa paket Rumah Camping / Kavling Tenda.
+              </p>
+            </div>
+          </div>
+          <a
+            href="#katalog"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E6F40] hover:bg-[#39864E] text-white text-xs font-bold transition-colors shrink-0"
+          >
+            <span>Lihat Paket Camping</span>
+            <span>&darr;</span>
+          </a>
+        </div>
       </div>
     </section>
 
